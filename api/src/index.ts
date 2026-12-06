@@ -27,6 +27,13 @@ app.use(
 
 app.use(express.json());
 
+app.use((_req, _res, next) => {
+  connectDB().then(
+    () => next(),
+    (error: unknown) => next(error)
+  );
+});
+
 app.get("/health", (_req, res) => {
   const isDatabaseConnected = mongoose.connection.readyState === 1;
   res.status(isDatabaseConnected ? 200 : 503).json({
@@ -38,16 +45,4 @@ app.use("/api", router);
 
 app.use(errorHandler);
 
-const start = async () => {
-  await connectDB();
-
-  const port = Number(process.env.PORT ?? 5001);
-  app.listen(port, "0.0.0.0", () => {
-    console.log(`Server started on PORT: ${port}`);
-  });
-};
-
-start().catch((error: unknown) => {
-  console.error("Failed to start API:", error);
-  process.exit(1);
-});
+export default app;

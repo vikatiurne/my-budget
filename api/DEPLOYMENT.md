@@ -1,105 +1,90 @@
-# Deploy the API on an Oracle Cloud VM
+# Deploy the API to Vercel
 
-This keeps the Next.js frontend on Vercel and runs the Express API in Docker
-on an Oracle Cloud Infrastructure (OCI) VM. MongoDB remains external; the API
-connects to the existing MongoDB deployment using `MONGODB_URL_PUBLIC`.
+The frontend remains in the existing Vercel project (root directory `web`).
+Deploy the Express API as a separate Vercel project using the same Git
+repository and root directory `api`. MongoDB remains external.
 
-OCI lists Ampere A1 compute among its Always Free services, but VM capacity,
-account eligibility, and service availability can vary. Check the current
-[OCI Free Tier terms](https://www.oracle.com/cloud/free/) before creating the
-instance.
+Vercel documents automatic deployment of Express applications as a single
+[Vercel Function](https://vercel.com/docs/frameworks/backend/express). Hobby is
+free and has usage limits; functions can still have short cold starts. See the
+[Hobby plan limits](https://vercel.com/docs/plans/hobby).
 
-## 1. Create the VM and DNS record
+## 1. Check repository secrets before pushing
 
-- Create an Ubuntu ARM64 VM in an eligible Always Free shape.
-- Assign a reserved public IPv4 address and point an API subdomain (for
-  example, `api.example.com`) to it with a DNS A record.
-- In the OCI network security list or network security group, allow inbound
-  TCP ports 22, 80, and 443. Do not expose port 5001 publicly.
-- Allow the VM to make outbound connections to MongoDB.
-
-## 2. Install Docker and get the project
-
-Install Docker Engine and the Docker Compose plugin on the VM, then clone the
-repository and enter its root directory. For Ubuntu, the distribution packages
-can be installed with:
+`api/.env` was tracked by Git. Check that it is no longer tracked:
 
 ```sh
-sudo apt update
-sudo apt install -y docker.io docker-compose-v2
-sudo systemctl enable --now docker
+git ls-files api/.env
 ```
 
-If `docker-compose-v2` is unavailable for the selected Ubuntu image, use
-Docker's official installation instructions for that release.
-
-## 3. Configure the API environment
-
-Important: `api/.env` is currently tracked by Git. Do not reuse its contents
-on the VM. Remove it from version control before publishing this setup; if it
-contains real credentials, rotate them because removing the file does not
-remove it from Git history.
-
-To stop tracking it while keeping your local copy, run this from the
-repository root and commit the removal before pushing:
+If that prints `api/.env`, remove it from the Git index while keeping your
+local copy:
 
 ```sh
 git rm --cached api/.env
 ```
 
-From the repository root:
+If the file ever contained real credentials, rotate them. Removing it from the
+latest commit does not erase it from Git history.
+
+Commit and push the API changes, including `api/src/index.ts` exporting the
+Express app. Do not commit `api/.env` or database credentials.
+
+## 2. Check MongoDB Atlas network access
+
+Vercel Hobby does not provide static egress IPs. If Atlas only allows the
+Render service's IP, a Hobby Function cannot use that same IP allowlist. Check
+Atlas Network Access before switching. Vercel's [static IP feature](https://vercel.com/docs/networking/static-ips)
+is not available on Hobby.
+
+Do not broaden Atlas access without understanding the security tradeoff. If
+the current Atlas rule already permits Vercel's outbound connections, keep
+MongoDB authentication enabled and use a strong database password. Otherwise,
+pause here rather than making the database publicly reachable just to complete
+the migration.
+
+## 3. Create the API Vercel project
+
+In Vercel, create a new project from the repository:
+
+1. Select the same Git repository as the frontend.
+2. Set **Root Directory** to `api`.
+3. Let Vercel detect the Express app from `src/index.ts`; the API exports the
+   Express application and does not start its own HTTP listener in this mode.
+4. Deploy and note the project's production URL.
+
+## 4. Set API environment variables
+
+In the API project's **Settings → Environment Variables**, set the following
+for Production:
+
+- `MONGODB_URL_PUBLIC` — MongoDB connection string; mark it sensitive.
+- `CLIENT_URL_PUBLIC`, `CLIENT_URL_PUBLIC_EN`, and `CLIENT_URL_PUBLIC_UK` —
+  `https://my-budget-kappa.vercel.app`.
+- `CLIENT_URL_LOCAL`, `CLIENT_URL_LOCAL_EN`, and `CLIENT_URL_LOCAL_UK` —
+  `http://localhost:3000` only if local browser development is needed.
+
+Use origins only: no `/uk`, `/en`, or trailing slash. Do not set `PORT` for the
+Vercel Function.
+
+Redeploy the API after adding or changing environment variables. Check its
+health endpoint:
 
 ```sh
-cp api/.env.example api/.env
-chmod 600 api/.env
+curl -i https://YOUR-API-PROJECT.vercel.app/health
 ```
 
-Edit `api/.env` and set `MONGODB_URL_PUBLIC` to the existing MongoDB connection
-string. Keep the public client origins set to the frontend origin, without a
-locale path or trailing slash (for example, `https://my-budget-kappa.vercel.app`).
-Add any other frontend origins that should be allowed.
+HTTP 200 means the API connected to MongoDB. If it fails, check the API
+project's Runtime Logs, the environment variable names, and the Atlas network
+access rule.
 
-In the MongoDB provider's network access settings, allow the VM's reserved
-public IP. Do not commit `api/.env` or put database credentials in the
-Dockerfile.
+## 5. Point the frontend to the new API
 
-## 4. Build and start the API
+In the existing frontend Vercel project, set
+`NEXT_PUBLIC_API_URL` to the API origin, for example
+`https://YOUR-API-PROJECT.vercel.app`. Do not add `/api`; the frontend adds
+that path itself.
 
-From the repository root:
-
-```sh
-sudo docker compose up -d --build
-sudo docker compose logs -f api
-```
-
-The Compose file binds port 5001 to loopback only. Confirm that the API and
-MongoDB are ready:
-
-```sh
-curl -i http://127.0.0.1:5001/health
-```
-
-The health endpoint returns HTTP 200 only while the MongoDB connection is
-ready. The API does not begin listening until its initial database connection
-succeeds.
-
-## 5. Add HTTPS and switch the frontend
-
-Configure a reverse proxy on the VM (for example, Caddy or Nginx) to forward
-HTTPS traffic for the API subdomain to `127.0.0.1:5001`, and enable a valid TLS
-certificate. Keep port 5001 private; expose only SSH and the proxy's HTTP/HTTPS
-ports.
-
-In the Vercel project settings for the frontend, set
-`NEXT_PUBLIC_API_URL` to the API origin, such as `https://api.example.com`
-(without `/api`). Redeploy the frontend, then test sign-in and budget/expense
-operations before removing or disabling the Render service.
-
-## Updating the API
-
-Pull the latest repository changes on the VM and rebuild the service:
-
-```sh
-git pull
-sudo docker compose up -d --build
-```
+Redeploy the frontend, then test sign-in, budget loading, and creating an
+expense. Keep Render available until these production checks pass; then update
+or remove the old service.
