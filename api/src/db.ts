@@ -4,10 +4,11 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGODB_URL_PUBLIC!);
-    console.log("DB connect successfully!");
-  } catch (error: any) {
-    console.log(`Error DB connect: ${error.message}`);
+  const mongoUrl = process.env.MONGODB_URL_PUBLIC;
+  if (!mongoUrl) {
+    throw new Error("MONGODB_URL_PUBLIC is required");
   }
+
+  await mongoose.connect(mongoUrl);
+  console.log("DB connect successfully!");
 };

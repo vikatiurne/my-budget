@@ -1,13 +1,12 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import { connectDB } from "./db";
 import router from "./routers";
 import { errorHandler } from "./error";
 
 dotenv.config();
-
-const PORT = process.env.PORT ?? 5001;
 
 const app = express();
 
@@ -26,12 +25,29 @@ app.use(
   })
 );
 
-connectDB();
-
 app.use(express.json());
+
+app.get("/health", (_req, res) => {
+  const isDatabaseConnected = mongoose.connection.readyState === 1;
+  res.status(isDatabaseConnected ? 200 : 503).json({
+    status: isDatabaseConnected ? "ok" : "unavailable",
+  });
+});
 
 app.use("/api", router);
 
 app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`Server started on PORT: ${PORT}`));
+const start = async () => {
+  await connectDB();
+
+  const port = Number(process.env.PORT ?? 5001);
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Server started on PORT: ${port}`);
+  });
+};
+
+start().catch((error: unknown) => {
+  console.error("Failed to start API:", error);
+  process.exit(1);
+});
