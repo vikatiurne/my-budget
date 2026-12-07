@@ -7,6 +7,7 @@ const router = new Router();
 
 router.post("/login", userController.login);
 router.post("/registration", userController.registration);
+router.post("/google-sync", userController.googleSync);
 router.get("/me", requireAuth, userController.me);
 router.post("/logout", userController.logout);
 router.get("/getUserById/:id", requireAuth, userController.getUserById);

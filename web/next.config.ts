@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     if (!apiOrigin) return [];
     return [
       {
-        source: "/api/:path*",
+        source: "/api/:path((?!auth(?:/|$)).*)",
         destination: `${apiOrigin}/api/:path*`,
       },
     ];

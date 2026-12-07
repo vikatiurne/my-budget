@@ -31,7 +31,7 @@ export const getSessionToken = (req: Request): string | undefined => {
 export const createSession = async (
   userId: string,
   res: Response
-): Promise<void> => {
+): Promise<string> => {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
@@ -41,6 +41,7 @@ export const createSession = async (
     expiresAt,
   });
   res.cookie(SESSION_COOKIE_NAME, token, cookieOptions);
+  return token;
 };
 
 export const deleteSession = async (req: Request): Promise<void> => {

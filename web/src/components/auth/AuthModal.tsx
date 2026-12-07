@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { AxiosError } from "axios";
 import { useAuthContext } from "@/hooks/useAuthContext";
@@ -39,6 +40,7 @@ export function AuthModal({ open, onOpenChange, contextMessage, redirectTo }: Au
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
+  const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function reset() {
@@ -46,6 +48,7 @@ export function AuthModal({ open, onOpenChange, contextMessage, redirectTo }: Au
     setPassword("");
     setError(null);
     setIsPending(false);
+    setIsLoadingGoogle(false);
   }
 
   function handleOpenChange(next: boolean) {
@@ -74,8 +77,15 @@ export function AuthModal({ open, onOpenChange, contextMessage, redirectTo }: Au
     }
   }
 
-  function handleGoogle() {
-    toast.info(ta("googleSoon"));
+  async function handleGoogle() {
+    setError(null);
+    setIsLoadingGoogle(true);
+    try {
+      await signIn("google", { callbackUrl: window.location.href });
+    } catch {
+      setIsLoadingGoogle(false);
+      toast.error(ta("genericError"));
+    }
   }
 
   return (
@@ -119,10 +129,18 @@ export function AuthModal({ open, onOpenChange, contextMessage, redirectTo }: Au
           <button
             type="button"
             onClick={handleGoogle}
-            className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white text-sm font-medium text-foreground transition hover:bg-muted/40"
+            disabled={isLoadingGoogle}
+            className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-border bg-white text-sm font-medium text-foreground transition hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <GoogleIcon />
-            {ta("continueGoogle")}
+            {isLoadingGoogle ? (
+              <span
+                className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-primary"
+                aria-hidden="true"
+              />
+            ) : (
+              <GoogleIcon />
+            )}
+            {isLoadingGoogle ? ta("wait") : ta("continueGoogle")}
           </button>
 
           <div className="flex items-center gap-3 text-xs text-muted-foreground">

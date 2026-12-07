@@ -37,6 +37,10 @@ export const getCurrentUser = async (): Promise<AuthUser> => {
 export const logout = async (): Promise<void> => {
   await api.post("/user/logout");
 };
+export const syncBackendSession = async (): Promise<AuthUser> => {
+  const res = await api.post("/auth/sync");
+  return res.data;
+};
 export const getUser = async (id: string): Promise<AuthUser> => {
   const res = await api.get(`/user/getUserById/${id}`);
   return res.data;

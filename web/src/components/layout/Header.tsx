@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Menu, X } from "lucide-react";
 import budgetLogo from "../../../public/images/budgetlogo.png";
 import LanguageSwitcher from "../header/LanguageSwitcher";
+import { UserMenu } from "../header/UserMenu";
 import { AuthModal } from "../auth/AuthModal";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
@@ -14,7 +15,7 @@ import { useAppTranslation } from "@/hooks/useAppTranslation";
 const Header = ({ locale }: { locale: string }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAuth, isLoading, logout } = useAuthContext();
+  const { isAuth, isLoading, logout, user } = useAuthContext();
   const { tb, tbg, thome, ta } = useAppTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -103,15 +104,18 @@ const Header = ({ locale }: { locale: string }) => {
           <div className="flex items-center gap-2">
             <LanguageSwitcher onchange={handleLanguageChange} locale={locale} />
             {!isLoading && (
-              <button
-                type="button"
-                onClick={handleAuth}
-                className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
-              >
-                <LogOut className="h-4 w-4 sm:hidden" />
-                <span className="hidden sm:inline">{isAuth ? tb("logout") : tb("signIn")}</span>
-                <span className="sm:hidden">{isAuth ? tb("logout") : tb("signIn")}</span>
-              </button>
+              isAuth ? (
+                <UserMenu user={user} onLogout={logout} />
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAuth}
+                  className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
+                >
+                  <LogOut className="h-4 w-4 sm:hidden" />
+                  <span>{tb("signIn")}</span>
+                </button>
+              )
             )}
           </div>
         </div>
