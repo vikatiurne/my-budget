@@ -46,14 +46,30 @@ class BudgetController {
           mounth: mounth,
           year: year,
         } as IDate);
-        if (!budget?.length) {
-          return res
-            .status(400)
-            .json({ message: "Budget for this month didn't set!" });
-        }
-        return res.status(200).json(budget);
+        return res.status(200).json(budget ?? []);
       }
       return res.status(400).json({ message: "Month and year are required" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getDashboard = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { mounth, year } = req.query;
+      if (typeof mounth !== "string" || typeof year !== "string") {
+        return res.status(400).json({ message: "Month and year are required" });
+      }
+
+      const summary = await budgetService.getMonthlyDashboardSummary(
+        res.locals.userId,
+        { mounth, year }
+      );
+      return res.status(200).json(summary);
     } catch (error) {
       next(error);
     }

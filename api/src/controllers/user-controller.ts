@@ -53,8 +53,6 @@ class UserController {
       const { data } = req.body;
       if (
         !data ||
-        typeof data.name !== "string" ||
-        !data.name.trim() ||
         typeof data.email !== "string" ||
         !data.email.trim() ||
         typeof data.password !== "string" ||
@@ -62,10 +60,18 @@ class UserController {
       ) {
         return res
           .status(400)
-          .json({ message: "Name, email, and password are required" });
+          .json({ message: "Email and password are required" });
       }
 
-      const user = await userService.registrationUser(data);
+      const email = data.email.trim();
+      const rawName = typeof data.name === "string" ? data.name.trim() : "";
+      const name = rawName || email.split("@")[0] || "user";
+
+      const user = await userService.registrationUser({
+        name,
+        email,
+        password: data.password,
+      });
       await createSession(String(user._id), res);
       return res.status(201).json(toPublicUser(user));
     } catch (error: unknown) {

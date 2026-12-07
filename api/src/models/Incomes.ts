@@ -16,6 +16,8 @@ const IncomeSchema: Schema = new Schema(
   { timestamps: true }
 );
 
+IncomeSchema.index({ budget_id: 1, createdAt: -1, _id: -1 });
+
 const Income = mongoose.model<IIncome>("Income", IncomeSchema);
 
 export default Income;

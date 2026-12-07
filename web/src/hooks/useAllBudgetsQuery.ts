@@ -5,13 +5,17 @@ import { ErrorResponse, IBudgetUpdate } from "@/types/types";
 import { AxiosError } from "axios";
 
 const useAllBudgetsQueryOptions = () => {
-  const { userId } = useAuthContext();
+  const { userId, isAuth } = useAuthContext();
 
   return {
     queryKey: ["budgets", userId],
     queryFn: () => getBudgets(userId),
+    enabled: Boolean(userId) && isAuth,
+    retry: false,
   };
 };
 
 export const useAllBudgetQuery = () =>
-  useQuery<IBudgetUpdate[], AxiosError<ErrorResponse>>(useAllBudgetsQueryOptions());
+  useQuery<IBudgetUpdate[], AxiosError<ErrorResponse>>(
+    useAllBudgetsQueryOptions()
+  );

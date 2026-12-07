@@ -14,6 +14,7 @@ interface AuthContextType {
   auth: (data: AuthCredentials) => void;
   logout: () => void;
   setErr: (err: string) => void;
+  setAuthUser: (user: AuthUser | null) => void;
 }
 
 interface AuthProvirerProps {
@@ -91,6 +92,10 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
     ? "Unable to verify your sign-in session. Please reload the page."
     : textErr;
 
+  const setAuthUser = useCallback((user: AuthUser | null) => {
+    queryClient.setQueryData(["auth"], user);
+  }, [queryClient]);
+
   const value = useMemo(
     () => ({
       isAuth,
@@ -100,8 +105,9 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
       auth,
       logout,
       setErr,
+      setAuthUser,
     }),
-    [isAuth, authQuery.isPending, userId, errorMessage, auth, logout, setErr]
+    [isAuth, authQuery.isPending, userId, errorMessage, auth, logout, setErr, setAuthUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

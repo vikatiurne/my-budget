@@ -12,6 +12,7 @@ export const useAppTranslation = () => {
   const tinc = useTranslations("Insurances");
   const tincome = useTranslations("Incomes");
   const te = useTranslations("Expense");
+  const thome = useTranslations("Home");
 
-  return { th, ta, tb, tbg, tm, tt, ti, tr, tinc,tincome,te };
+  return { th, ta, tb, tbg, tm, tt, ti, tr, tinc, tincome, te, thome };
 };

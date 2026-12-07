@@ -12,7 +12,8 @@ const useBudgetQueryOptions = (enabled = true) => {
   return {
     queryKey: ["budget", userId, currentdata],
     queryFn: () => getBudget(userId, currentdata.mounth, currentdata.year),
-    enabled: enabled,
+    enabled: enabled && Boolean(userId),
+    retry: false,
   };
 };
 

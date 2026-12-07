@@ -5,6 +5,7 @@ const { Router } = require("express");
 const router = new Router();
 
 router.get("/getBudget/:userId", budgetController.getBudget);
+router.get("/getDashboard", budgetController.getDashboard);
 router.get("/getBudgetById/:budgetId", budgetController.getBudgetById);
 router.get("/getAllBudgets/:userId", budgetController.getAllBudgets);
 router.get("/getStatsBudget/:userId", budgetController.getStatsForPeriod);
