@@ -78,13 +78,21 @@ HTTP 200 means the API connected to MongoDB. If it fails, check the API
 project's Runtime Logs, the environment variable names, and the Atlas network
 access rule.
 
+The expense-list endpoint accepts optional `page` and `limit` query parameters.
+It returns the current page as a JSON array and indicates whether another page
+exists with the `X-Has-More` response header.
+
 ## 5. Point the frontend to the new API
 
 In the existing frontend Vercel project, set
 `NEXT_PUBLIC_API_URL` to the API origin, for example
-`https://YOUR-API-PROJECT.vercel.app`. Do not add `/api`; the frontend adds
-that path itself.
+`https://YOUR-API-PROJECT.vercel.app`. Do not add `/api`; Next.js proxies
+same-origin `/api/*` requests to this API. This also lets the browser use the
+API's HttpOnly session cookie without exposing the API host to client code.
+For local frontend development, copy `web/.env.example` to `web/.env.local`.
 
-Redeploy the frontend, then test sign-in, budget loading, and creating an
-expense. Keep Render available until these production checks pass; then update
-or remove the old service.
+Redeploy both projects after applying the session and proxy changes. Users
+will need to sign in again because the old localStorage-only login is no
+longer used. Then test sign-in, sign-out, budget loading, and creating and
+deleting an expense. Keep Render available until these production checks pass;
+then update or remove the old service.

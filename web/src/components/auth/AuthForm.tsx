@@ -1,7 +1,7 @@
 "use client";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
 import { useAuthContext } from "@/hooks/useAuthContext";
-import { User } from "@/types/types";
+import { AuthCredentials } from "@/types/types";
 import Link from "next/link";
 import React from "react";
 import { useForm } from "react-hook-form";
@@ -11,12 +11,12 @@ interface AuthFormProps {
 }
 
 const AuthForm: React.FC<AuthFormProps> = ({ typeAuth }) => {
-  const { register, handleSubmit, formState } = useForm<User>();
+  const { register, handleSubmit, formState } = useForm<AuthCredentials>();
   const { errors } = formState;
 
   const { textErr, auth, setErr } = useAuthContext();
 
-  const onSubmit = (data: User) => {
+  const onSubmit = (data: AuthCredentials) => {
     auth(data);
   };
 

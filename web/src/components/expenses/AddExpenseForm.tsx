@@ -4,7 +4,6 @@ import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import FormContent from "../UI/FormContent";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createExpense } from "@/utils/api";
-import { defaultDatePeriod } from "@/utils/defaultDatePeriod";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
 
 interface AddExpenseFormProps {
@@ -22,37 +21,10 @@ const AddExpenseForm: React.FC<AddExpenseFormProps> = ({
 
   const queryClient = useQueryClient();
 
-  const period = defaultDatePeriod();
-  const from = new Date(period.start);
-  const till = period.end;
-
   const addExpenseMutation = useMutation({
     mutationFn: (expensedata: IExpense) => createExpense(expensedata),
-    onMutate: (expense: IExpense) => {
-      queryClient.cancelQueries({
-        queryKey: ["expense"],
-      });
-
-      const prevExpenses: IExpense[] =
-        queryClient.getQueryData(["expense", budgetId, from, till]) ?? [];
-
-      const optimisticExpense: IExpense[] = [
-        ...prevExpenses,
-        { ...expense, _id: expense.budget_id },
-      ];
-
-      queryClient.setQueryData(
-        ["expense", budgetId, from, till],
-        optimisticExpense
-      );
-
-      return { prevExpenses };
-    },
-    onError: (err, newExpense, context) => {
-      queryClient.setQueryData(["expense"], context?.prevExpenses);
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["expense", budgetId, from, till], data);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["expense", budgetId] });
       queryClient.invalidateQueries({ queryKey: ["budget"] });
     },
   });

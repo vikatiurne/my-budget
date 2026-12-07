@@ -9,7 +9,10 @@ class TravelCostController {
   ): Promise<Response | void> => {
     try {
       const { id } = req.params;
-      const calculatoin = await travelcostServise.getCalculationById(id);
+      const calculatoin = await travelcostServise.getCalculationById(
+        id,
+        res.locals.userId
+      );
       res.status(200).json(calculatoin);
     } catch (error) {
       next(error);
@@ -22,7 +25,9 @@ class TravelCostController {
     next: NextFunction
   ): Promise<Response | void> => {
     try {
-      const list = await travelcostServise.getListCalculation();
+      const list = await travelcostServise.getListCalculation(
+        res.locals.userId
+      );
       res.status(200).json(list);
     } catch (error) {
       next(error);
@@ -36,7 +41,10 @@ class TravelCostController {
   ): Promise<Response | void> => {
     try {
       const { data } = req.body;
-      const list = travelcostServise.createTravelCost(data);
+      const list = await travelcostServise.createTravelCost(
+        data,
+        res.locals.userId
+      );
       res.status(201).json(list);
     } catch (error) {
       next(error);
@@ -50,7 +58,10 @@ class TravelCostController {
   ): Promise<Response | void> => {
     try {
       const { id } = req.params;
-      const list = travelcostServise.deleteCalculationById(id);
+      const list = await travelcostServise.deleteCalculationById(
+        id,
+        res.locals.userId
+      );
       res.status(200).json(list);
     } catch (error) {
       next(error);

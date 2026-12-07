@@ -1,32 +1,41 @@
-import mongoose from "mongoose";
 import Budget from "../models/Budget";
 import Expense, { IExpense } from "../models/Expenses";
 import { ExpenseStats, minMaxAvarage } from "../utils/minMaxAvarage";
 
+const notFound = (message: string): Error & { status: number } =>
+  Object.assign(new Error(message), { status: 404 });
+
 class ExpenseService {
   getExpenses = async (
     budgetId: string,
+    userId: string,
     page: number,
     limit: number,
     from: string,
     till: string
-  ): Promise<IExpense[] | null | undefined> => {
+  ): Promise<{ items: IExpense[]; hasMore: boolean }> => {
     try {
-      const skip = page - 1;
+      const budget = await Budget.findOne({ _id: budgetId, user_id: userId });
+      if (!budget) throw notFound("Budget not found");
+
       const expenses = await Expense.find({
-        budget_id: new mongoose.Types.ObjectId(budgetId),
+        budget_id: budget._id,
         createdAt: {
           $gte: new Date(from),
           $lt: new Date(till),
         },
       })
-        .sort({ createAt: -1 })
-        .skip(skip)
-        .limit(limit)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit + 1)
         .exec();
 
-      return expenses;
+      return {
+        items: expenses.slice(0, limit),
+        hasMore: expenses.length > limit,
+      };
     } catch (error: any) {
+      if (error.status === 404) throw error;
       throw new Error(`Error getting expenses: ${error.message}`);
     }
   };
@@ -36,18 +45,18 @@ class ExpenseService {
     day: string
   ): Promise<ExpenseStats | null | undefined> => {
     try {
-      let currentDate: string;
-      if (!day) {
-        const date = new Date();
-        const currentIsoDate = date.toISOString();
-        currentDate = currentIsoDate.replace("Z", "+00.00");
-      } else {
-        currentDate = day;
+      const start = new Date(day || new Date().toISOString());
+      if (Number.isNaN(start.getTime())) {
+        throw new Error("Invalid day");
       }
+      start.setUTCHours(0, 0, 0, 0);
+      const end = new Date(start);
+      end.setUTCDate(end.getUTCDate() + 1);
+      const budgets = await Budget.find({ user_id: userId }).select("_id");
 
       const expensesForDay = await Expense.find({
-        user_id: userId,
-        createdAt: currentDate,
+        budget_id: { $in: budgets.map(({ _id }) => _id) },
+        createdAt: { $gte: start, $lt: end },
       });
 
       return minMaxAvarage(expensesForDay);
@@ -62,10 +71,13 @@ class ExpenseService {
     till: string
   ): Promise<ExpenseStats | null | undefined> => {
     try {
+      const budgets = await Budget.find({ user_id: userId }).select("_id");
       const expensesFromPeriod = await Expense.find({
-        user_id: userId,
-        $gte: new Date(from),
-        $lt: new Date(till),
+        budget_id: { $in: budgets.map(({ _id }) => _id) },
+        createdAt: {
+          $gte: new Date(from),
+          $lt: new Date(till),
+        },
       });
 
       return minMaxAvarage(expensesFromPeriod);
@@ -76,18 +88,29 @@ class ExpenseService {
     }
   };
 
-  createExpense = async (
-    data: IExpense
-  ): Promise<IExpense[] | null | undefined> => {
+  createExpense = async (data: IExpense, userId: string): Promise<IExpense> => {
     try {
-      await Budget.findByIdAndUpdate(data.budget_id, {
-        $inc: { budget: -data.price },
+      const budget = await Budget.findOne({
+        _id: data.budget_id,
+        user_id: userId,
       });
-      const newexpense = new Expense(data);
-      await newexpense.save();
-      const newexpenses = await Expense.find({ budget_id: data.budget_id });
-      return newexpenses;
+      if (!budget) throw notFound("Budget not found");
+
+      const expense = new Expense({
+        title: data.title,
+        price: data.price,
+        budget_id: budget._id,
+      });
+      await expense.save();
+      await Budget.updateOne(
+        { _id: budget._id, user_id: userId },
+        {
+          $inc: { budget: -data.price },
+        }
+      );
+      return expense;
     } catch (error: any) {
+      if (error.status === 404) throw error;
       throw new Error(`Error creating expense: ${error.message}`);
     }
   };
@@ -95,35 +118,57 @@ class ExpenseService {
   updateExpense = async (
     id: string,
     budgetId: string,
+    userId: string,
     data: IExpense
   ): Promise<IExpense | null | undefined> => {
     try {
-      const prevExpense = await Expense.findById(id);
-      const diference = prevExpense
-        ? prevExpense?.price - data.price
-        : data.price;
-      await Budget.findByIdAndUpdate(budgetId, { $inc: { budget: diference } });
-      const updatedExpense = await Expense.findByIdAndUpdate(id, {
-        title: data.title,
-        price: data.price,
+      const budget = await Budget.findOne({ _id: budgetId, user_id: userId });
+      if (!budget) throw notFound("Budget not found");
+      const prevExpense = await Expense.findOne({
+        _id: id,
+        budget_id: budget._id,
       });
+      if (!prevExpense) throw notFound("Expense not found");
+
+      await Budget.updateOne(
+        { _id: budget._id, user_id: userId },
+        { $inc: { budget: prevExpense.price - data.price } }
+      );
+      prevExpense.title = data.title;
+      prevExpense.price = data.price;
+      const updatedExpense = await prevExpense.save();
       return updatedExpense;
     } catch (error: any) {
+      if (error.status === 404) throw error;
       throw new Error(`Error updating expense: ${error.message}`);
     }
   };
 
   deleteExpense = async (
     id: string,
-    sum: number
+    userId: string
   ): Promise<IExpense | null | undefined> => {
     try {
-      const deletedExpense = await Expense.findByIdAndDelete(id);
-      await Budget.findByIdAndUpdate(deletedExpense?.budget_id, {
-        $inc: { budget: sum },
+      const expense = await Expense.findById(id);
+      if (!expense) throw notFound("Expense not found");
+      const budget = await Budget.findOne({
+        _id: expense.budget_id,
+        user_id: userId,
       });
+      if (!budget) throw notFound("Expense not found");
+
+      const deletedExpense = await Expense.findOneAndDelete({
+        _id: expense._id,
+        budget_id: budget._id,
+      });
+      if (!deletedExpense) throw notFound("Expense not found");
+      await Budget.updateOne(
+        { _id: budget._id, user_id: userId },
+        { $inc: { budget: deletedExpense.price } }
+      );
       return deletedExpense;
     } catch (error: any) {
+      if (error.status === 404) throw error;
       throw new Error(`Error updating expense: ${error.message}`);
     }
   };
