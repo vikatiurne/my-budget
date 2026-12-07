@@ -1,8 +1,105 @@
 {
+  "Footer": {
+    "createAccount": "Create account",
+    "home": "Home",
+    "calculator": "Trip calculator",
+    "rights": "All rights reserved."
+  },
   "Header": {
     "myBudget": "My Budget",
     "registration": "Registration Form",
     "login": "Login Form"
+  },
+  "Landing": {
+    "badge": "✦ Personal finance and travel without the extra noise",
+    "title": "Plan your travel budget right now — no sign-up required",
+    "subtitle": "The multi-currency travel calculator works instantly in guest mode. After signing in, you unlock monthly budget control, a Safe Daily Limit, and cloud storage for all your trips.",
+    "tryCalculator": "Try the calculator ↓",
+    "viewDashboard": "View the monthly dashboard",
+    "markerNoAccount": "Calculator without an account",
+    "markerCurrencies": "UAH ₴ · EUR € · USD $",
+    "markerSave": "Save your estimate after sign-in",
+    "lockedBadge": "🔒 Available after sign-in",
+    "dailyLimitLabel": "SAFE DAILY LIMIT",
+    "dailyLimitPerDay": "/day",
+    "freePool": "Free pool until the end of the month",
+    "spendingRhythm": "Spending rhythm",
+    "inLimit": "Within limit",
+    "overLimit": "Over limit",
+    "loginCta": "Sign in",
+    "tripCalculator": {
+      "title": "Trip calculator — try it without signing up",
+      "description": "Estimate your trip by category, switch currencies, and see the budget per person and per day.",
+      "reset": "Reset example",
+      "tripNameLabel": "Trip name",
+      "tripNameDefault": "Zakopane • Winter 2026",
+      "travelersLabel": "Travelers",
+      "daysLabel": "Trip days",
+      "currencyLabel": "Total currency",
+      "chooseCategory": "Choose an expense category",
+      "categoryShare": "Category share: {share}%",
+      "expensePlaceholder": "e.g. Ski pass or apartments",
+      "amountPlaceholder": "Amount",
+      "add": "+ Add",
+      "detailsTitle": "Trip expense breakdown",
+      "emptyDetails": "Add your first expense to see the breakdown.",
+      "summaryTitle": "Trip estimate",
+      "summaryBadge": "{travelers} ppl • {days} days",
+      "totalLabel": "Total budget",
+      "perPerson": "≈ {amount} / person",
+      "perDay": "≈ {amount} / day",
+      "structureTitle": "Expense structure",
+      "saveTrip": "Save trip to profile",
+      "summerTitle": "Maldives · summer {year}",
+      "winterTitle": "Alps · winter {year}",
+      "categories": {
+        "hotels": "Hotels",
+        "transport": "Transport",
+        "insurance": "Insurance",
+        "roadTax": "Road tax",
+        "visas": "Visas/fees",
+        "food": "Food",
+        "activity": "Activity",
+        "other": "Other"
+      },
+      "samples": {
+        "apartments": "Apartment in Zakopane",
+        "skiPass": "Ski pass",
+        "groceries": "Groceries & cafes",
+        "fuel": "Fuel & transfer",
+        "insurance": "Travel insurance"
+      }
+    },
+    "calculatorTeaser": {
+      "badge": "Free access, no sign-up",
+      "title": "Plan your next trip budget in 2 minutes",
+      "benefit1": "8 expense categories — from hotels and transport to insurance and road tolls",
+      "benefit2": "Instant recalculation per person, per day, and per person per day",
+      "benefit3": "Multi-currency UAH ₴ / EUR € / USD $ with automatic conversion",
+      "cta": "Open the trip calculator",
+      "previewLabel": "Sample estimate",
+      "previewOpen": "Open",
+      "previewTitle": "Weekend · 4 days · 2 people",
+      "estimatedBudget": "Estimated trip budget",
+      "perPersonPerDayLabel": "Per person per day",
+      "perPersonPerDayUnit": "per person per day",
+      "categories": {
+        "hotels": "Hotels",
+        "transport": "Transport",
+        "food": "Food",
+        "activity": "Activity"
+      }
+    },
+    "benefits": {
+      "title": "What opens up in a free account",
+      "subtitle": "Combine vacation planning with daily financial peace of mind in a single interface.",
+      "dailyLimitTitle": "Safe daily limit",
+      "dailyLimitText": "See every day how much you can spend without breaking your monthly budget — the limit recalculates automatically.",
+      "historyTitle": "History and month comparison",
+      "historyText": "Browse your spending history and compare months to spot trends and adjust your plans in time.",
+      "cloudTitle": "Cloud trip storage",
+      "cloudText": "Keep your trip estimates in your profile and return to them from any device."
+    }
   },
   "Auth": {
     "placeholderName": "Your name...",
