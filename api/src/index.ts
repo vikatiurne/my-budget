@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { connectDB } from "./db";
 import router from "./routers";
 import { errorHandler } from "./error";
+import requireSameOrigin from "./middleware/require-same-origin";
 
 dotenv.config();
 
@@ -21,7 +22,8 @@ app.use(
       process.env.CLIENT_URL_PUBLIC_UK!,
     ],
     methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Autorization"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    exposedHeaders: ["X-Has-More"],
   })
 );
 
@@ -41,7 +43,7 @@ app.get("/health", (_req, res) => {
   });
 });
 
-app.use("/api", router);
+app.use("/api", requireSameOrigin, router);
 
 app.use(errorHandler);
 

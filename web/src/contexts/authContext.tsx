@@ -1,17 +1,17 @@
 "use client";
-import { ErrorResponse, User } from "@/types/types";
-import { login, registration } from "@/utils/api";
-import { useMutation } from "@tanstack/react-query";
-import { AxiosError } from "axios";
-import { usePathname, useRouter } from "next/navigation";
-import { createContext, useEffect, useMemo, useState } from "react";
+import { ErrorResponse, AuthCredentials, AuthUser } from "@/types/types";
+import { getCurrentUser, login, logout as logoutRequest, registration } from "@/utils/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import axios, { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { createContext, useCallback, useMemo, useState } from "react";
 
 interface AuthContextType {
   isAuth: boolean;
+  isLoading: boolean;
   userId: string;
   textErr: string;
-  isLogout: boolean;
-  auth: (data: User) => Promise<void>;
+  auth: (data: AuthCredentials) => void;
   logout: () => void;
   setErr: (err: string) => void;
 }
@@ -29,71 +29,79 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
   children,
   typeAuth,
 }) => {
-  const [isAuth, setIsAuth] = useState<boolean>(false);
-  const [userId, setUserId] = useState<string>("");
   const [textErr, setTextErr] = useState<string>("");
-  const [isLogout, setIsLogout] = useState<boolean>(false);
-
   const router = useRouter();
-  const params = usePathname();
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (!isLogout) {
-      const id = localStorage.getItem("__budget_isAuth");
-      if (id) {
-        setIsAuth(true);
-        setUserId(id);
-      } else {
-        setIsAuth(false);
-        setUserId("");
+  const authQuery = useQuery<AuthUser | null>({
+    queryKey: ["auth"],
+    queryFn: async () => {
+      try {
+        return await getCurrentUser();
+      } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          return null;
+        }
+        throw error;
       }
-    } else {
-      setIsAuth(false);
-      setUserId("");
-    }
-  }, [params, isLogout]);
+    },
+    retry: false,
+  });
 
   const authMutation = useMutation({
-    mutationFn: async (userdata: User) =>
+    mutationFn: async (userdata: AuthCredentials) =>
       typeAuth === "signup"
-        ? await registration(userdata)
-        : await login(userdata.email, userdata.password),
+        ? registration(userdata)
+        : login(userdata.email, userdata.password),
     onError: (err: AxiosError<ErrorResponse>) => {
       const errPlace = typeAuth === "signup" ? "registration" : "login";
-      return err.response
-        ? setTextErr(`Error ${errPlace}: ${err.response.data.message}`)
-        : setTextErr(`Unknown error ${errPlace}`);
+      setTextErr(
+        err.response
+          ? `Error ${errPlace}: ${err.response.data.message}`
+          : `Unable to complete ${errPlace}`
+      );
     },
     onSuccess: (user) => {
-      localStorage.setItem("__budget_isAuth", user._id);
-      setIsAuth(true);
-      setIsLogout(false);
+      queryClient.setQueryData(["auth"], user);
+      setTextErr("");
       router.push("/");
     },
   });
 
-  const auth = async (userdata: User) => {
-    await authMutation.mutateAsync(userdata);
-  };
+  const logoutMutation = useMutation({
+    mutationFn: logoutRequest,
+    onError: () => setTextErr("Unable to log out. Please try again."),
+    onSuccess: () => {
+      queryClient.setQueryData(["auth"], null);
+      setTextErr("");
+      router.push("/signin");
+    },
+  });
 
-  const logout = () => {
-    setIsLogout(true);
-    localStorage.removeItem("__budget_isAuth");
-  };
+  const auth = useCallback((userdata: AuthCredentials) => {
+    authMutation.mutate(userdata);
+  }, [authMutation]);
 
-  const setErr = (err: string) => setTextErr(err);
+  const logout = useCallback(() => logoutMutation.mutate(), [logoutMutation]);
+
+  const setErr = useCallback((err: string) => setTextErr(err), []);
+  const isAuth = !!authQuery.data;
+  const userId = authQuery.data?._id ?? "";
+  const errorMessage = authQuery.error
+    ? "Unable to verify your sign-in session. Please reload the page."
+    : textErr;
 
   const value = useMemo(
     () => ({
       isAuth,
+      isLoading: authQuery.isPending,
       userId,
-      textErr,
-      isLogout,
+      textErr: errorMessage,
       auth,
       logout,
       setErr,
     }),
-    [isAuth, userId, textErr, isLogout, auth]
+    [isAuth, authQuery.isPending, userId, errorMessage, auth, logout, setErr]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,7 +9,10 @@ class IncomeController {
   ): Promise<Response | void> => {
     try {
       const { budgetId } = req.params;
-      const incomes = await incomeServece.getIncomes(budgetId);
+      const incomes = await incomeServece.getIncomes(
+        budgetId,
+        res.locals.userId
+      );
       res.status(200).json(incomes);
     } catch (error) {
       next(error);
@@ -22,7 +25,10 @@ class IncomeController {
   ): Promise<Response | void> => {
     try {
       const { incomedata } = req.body;
-      const incomes = await incomeServece.createIncome(incomedata);
+      const incomes = await incomeServece.createIncome(
+        incomedata,
+        res.locals.userId
+      );
       res.status(201).json(incomes);
     } catch (error) {
       next(error);
@@ -35,7 +41,12 @@ class IncomeController {
   ): Promise<Response | void> => {
     try {
       const { incomedata } = req.body;
-      const incomes = await incomeServece.updateIncomes(incomedata);
+      const { incomeId } = req.params;
+      const incomes = await incomeServece.updateIncome(
+        incomeId,
+        incomedata,
+        res.locals.userId
+      );
       res.status(200).json(incomes);
     } catch (error) {
       next(error);

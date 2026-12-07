@@ -16,6 +16,8 @@ const ExpenseSchema: Schema = new Schema(
   { timestamps: true }
 );
 
+ExpenseSchema.index({ budget_id: 1, createdAt: -1, _id: -1 });
+
 const Expense = mongoose.model<IExpense>("Expense", ExpenseSchema);
 
 export default Expense;

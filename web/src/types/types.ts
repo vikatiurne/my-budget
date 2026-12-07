@@ -1,8 +1,12 @@
-export interface User {
-  _id: string;
+export interface AuthCredentials {
   name?: string;
   email: string;
   password: string;
+}
+export interface AuthUser {
+  _id: string;
+  name: string;
+  email: string;
 }
 export interface IDate {
   mounth: string;

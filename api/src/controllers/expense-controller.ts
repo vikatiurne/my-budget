@@ -1,6 +1,17 @@
 import { NextFunction, Request, Response } from "express";
 import expenseServise from "../services/expense-servise";
 
+const parsePositiveInteger = (
+  value: unknown,
+  fallback: number
+): number | undefined => {
+  if (value === undefined) return fallback;
+  if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return undefined;
+
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : undefined;
+};
+
 class ExpenseController {
   getExpenses = async (
     req: Request,
@@ -8,26 +19,32 @@ class ExpenseController {
     next: NextFunction
   ): Promise<Response | void> => {
     try {
-      const {  budgetId } = req.params;
+      const { budgetId } = req.params;
       const pageQuery = req.query.page;
       const limitQuery = req.query.limit;
       const from = req.query.from;
       const till = req.query.till;
 
-      const page = pageQuery === "string" ? parseInt(pageQuery) : 1;
-      const limit = limitQuery === "string" ? parseInt(limitQuery) : 200;
+      const page = parsePositiveInteger(pageQuery, 1);
+      const limit = parsePositiveInteger(limitQuery, 200);
 
       if (typeof from !== "string" || typeof till !== "string")
         return res.status(400).json({ message: "Invalid date parametr" });
+      if (page === undefined || limit === undefined || limit > 200)
+        return res
+          .status(400)
+          .json({ message: "Invalid pagination parameters" });
 
-      const expense = await expenseServise.getExpenses(
+      const expenses = await expenseServise.getExpenses(
         budgetId,
+        res.locals.userId,
         page,
         limit,
         from,
         till
       );
-      res.status(200).json(expense);
+      res.setHeader("X-Has-More", String(expenses.hasMore));
+      res.status(200).json(expenses.items);
     } catch (error) {
       next(error);
     }
@@ -39,12 +56,11 @@ class ExpenseController {
     next: NextFunction
   ): Promise<Response | void> => {
     try {
-      const { userId } = req.params;
       const { day } = req.query;
       if (typeof day !== "string")
         return res.status(400).json({ message: "Invalid day parametr" });
       const stats = await expenseServise.getMinMaxAvarageExpenseForDay(
-        userId,
+        res.locals.userId,
         day
       );
       res.status(200).json(stats);
@@ -58,12 +74,11 @@ class ExpenseController {
     next: NextFunction
   ): Promise<Response | void> => {
     try {
-      const { userId } = req.params;
       const { from, till } = req.query;
       if (typeof from !== "string" || typeof till !== "string")
         return res.status(400).json({ message: "Invalid date parametr" });
       const stats = await expenseServise.getMinMaxAvarageExpenseForPeriod(
-        userId,
+        res.locals.userId,
         from,
         till
       );
@@ -80,8 +95,11 @@ class ExpenseController {
   ): Promise<Response | void> => {
     try {
       const { data } = req.body;
-      const expenses = await expenseServise.createExpense(data);
-      res.status(201).json(expenses);
+      const expense = await expenseServise.createExpense(
+        data,
+        res.locals.userId
+      );
+      res.status(201).json(expense);
     } catch (error) {
       next(error);
     }
@@ -94,7 +112,12 @@ class ExpenseController {
     try {
       const { id, budgetId } = req.params;
       const { data } = req.body;
-      const expense = await expenseServise.updateExpense(id, budgetId, data);
+      const expense = await expenseServise.updateExpense(
+        id,
+        budgetId,
+        res.locals.userId,
+        data
+      );
       res.status(200).json(expense);
     } catch (error) {
       next(error);
@@ -107,8 +130,10 @@ class ExpenseController {
   ): Promise<Response | void> => {
     try {
       const { id } = req.params;
-      const { sum } = req.body;
-      const expense = await expenseServise.deleteExpense(id, sum);
+      const expense = await expenseServise.deleteExpense(
+        id,
+        res.locals.userId
+      );
       res.status(200).json(expense);
     } catch (error) {
       next(error);

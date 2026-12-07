@@ -21,7 +21,7 @@ const AuthBtn: React.FC<AuthBtnProps> = ({ locale }) => {
 
   const context = useAuthContext();
 
-  const { isAuth, isLogout, logout } = context;
+  const { isAuth, isLoading, logout } = context;
 
   const { tb, th } = useAppTranslation();
   useEffect(() => {
@@ -36,10 +36,10 @@ const AuthBtn: React.FC<AuthBtnProps> = ({ locale }) => {
       setBtnName(tb("signUp"));
       setBtn("signUp");
     } else {
-      setBtnName(isLogout ? tb("signIn") : tb("logout"));
-      setBtn(isLogout ? "signIn" : "logout");
+      setBtnName(tb("logout"));
+      setBtn("logout");
     }
-  }, [isAuth, isLogout, windowSize, params, locale, tb]);
+  }, [isAuth, windowSize, params, locale, tb]);
 
   const handleClick = () => {
     if (isAuth) {
@@ -48,6 +48,8 @@ const AuthBtn: React.FC<AuthBtnProps> = ({ locale }) => {
       router.push(btnName === tb("signUp") ? "/signup" : "/signin");
     }
   };
+
+  if (isLoading) return null;
 
   if (
     windowSize.width <= 768 ||

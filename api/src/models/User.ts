@@ -11,7 +11,7 @@ export interface IUser extends Document {
 const UserSchema: Schema = new Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, match: /^.+@\S+\.\S+$/ },
-  password: { type: String, required: true },
+  password: { type: String, required: true, select: false },
 });
 
 UserSchema.pre("deleteOne", async function (next: any) {

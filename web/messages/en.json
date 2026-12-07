@@ -140,6 +140,8 @@
     "expenses":"Expenses",
     "yuorExpensesForPeriod":"Your expenses for the period:",
     "resetPeriod":"Reset Reriod",
+    "previousPage":"Previous",
+    "nextPage":"Next",
     "budgetCalculation":"the budget calculation for the trip",
     "show":"Show",
     "hide":"Hide",

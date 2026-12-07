@@ -14,21 +14,35 @@ interface ExpensesListProps {
 
 const ExpensesList: React.FC<ExpensesListProps> = ({ budget }) => {
   const [showList, setShowList] = useState<boolean>(true);
+  const [page, setPage] = useState(1);
 
   const period = defaultDatePeriod();
 
   const [startDate, setStartDate] = useState<Date>(new Date(period.start));
   const [endDate, setEndDate] = useState<Date>(period.end);
 
-  const handleDateStart = (date: Date) => setStartDate(date);
-  const handleDateEnd = (date: Date) => setEndDate(date);
+  const handleDateStart = (date: Date) => {
+    setStartDate(date);
+    setPage(1);
+  };
+  const handleDateEnd = (date: Date) => {
+    setEndDate(date);
+    setPage(1);
+  };
 
   const handleResetDate = () => {
     setStartDate(new Date(period.start));
     setEndDate(period.end);
+    setPage(1);
   };
 
-  const { data, isPending } = useExpenseQuery(budget._id, startDate, endDate);
+  const { data, isPending, isFetching } = useExpenseQuery(
+    budget._id,
+    startDate,
+    endDate,
+    page
+  );
+  const expenses = data?.items ?? [];
 
   const showExpensesListHandler = () => setShowList((prev) => !prev);
 
@@ -73,9 +87,9 @@ const ExpensesList: React.FC<ExpensesListProps> = ({ budget }) => {
         </div>
       </div>
 
-      {data?.length && data.length > 0 ? (
+      {expenses.length > 0 ? (
         <ul>
-          {data.map((exp) => (
+          {expenses.map((exp) => (
             <li
               key={exp._id}
               className={`mb-2 p-2 flex items-center justify-between shadow  ${
@@ -87,6 +101,27 @@ const ExpensesList: React.FC<ExpensesListProps> = ({ budget }) => {
           ))}
         </ul>
       ) : null}
+      {(page > 1 || data?.hasMore) && (
+        <div className="mb-6 flex justify-center gap-4">
+          <button
+            type="button"
+            disabled={page === 1 || isFetching}
+            onClick={() => setPage((currentPage) => currentPage - 1)}
+            className="rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {tb("previousPage")}
+          </button>
+          <span className="self-center">{page}</span>
+          <button
+            type="button"
+            disabled={!data?.hasMore || isFetching}
+            onClick={() => setPage((currentPage) => currentPage + 1)}
+            className="rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {tb("nextPage")}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

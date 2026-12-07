@@ -7,21 +7,25 @@ export interface CalculationInfo {
 
 class TravelCostServise {
   getCalculationById = async (
-    id: string
+    id: string,
+    userId: string
   ): Promise<ITravelCosts | null | undefined> => {
     try {
-      const calculation = await TravelCost.findById(id);
+      const calculation = await TravelCost.findOne({
+        _id: id,
+        user_id: userId,
+      });
       return calculation;
     } catch (error: any) {
       throw error;
     }
   };
 
-  getListCalculation = async (): Promise<
+  getListCalculation = async (userId: string): Promise<
     CalculationInfo[] | null | undefined
   > => {
     try {
-      const calculations = await TravelCost.find();
+      const calculations = await TravelCost.find({ user_id: userId });
 
       const dataForCalculationList = calculations
         .map((item: ITravelCosts) => {
@@ -46,12 +50,13 @@ class TravelCostServise {
   };
 
   createTravelCost = async (
-    data: ITravelCosts
+    data: ITravelCosts,
+    userId: string
   ): Promise<CalculationInfo[] | null | undefined> => {
     try {
-      const travelcost = new TravelCost(data);
-      travelcost.save();
-      const allcalculations = this.getListCalculation();
+      const travelcost = new TravelCost({ ...data, user_id: userId });
+      await travelcost.save();
+      const allcalculations = await this.getListCalculation(userId);
       return allcalculations;
     } catch (error: any) {
       throw error;
@@ -59,11 +64,12 @@ class TravelCostServise {
   };
 
   deleteCalculationById = async (
-    id: string
+    id: string,
+    userId: string
   ): Promise<CalculationInfo[] | null | undefined> => {
     try {
-      await TravelCost.findByIdAndDelete(id);
-      const allcalculations = await this.getListCalculation();
+      await TravelCost.findOneAndDelete({ _id: id, user_id: userId });
+      const allcalculations = await this.getListCalculation(userId);
       return allcalculations;
     } catch (error: any) {
       throw error;
