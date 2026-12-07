@@ -1,20 +1,21 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { useBudgetQuery } from "@/hooks/useBudgetQuery";
 import Container from "../containers/Container";
 import BudgetInfo from "./BudgetInfo";
 import { currentMonthYear } from "@/utils/currentMonthYear";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
 import { useAuthContext } from "@/hooks/useAuthContext";
-import Link from "next/link";
+import { AuthModal } from "../auth/AuthModal";
 import { useLocale } from "next-intl";
 
 const MonthlyBudget: React.FC = () => {
   const queryBudget = useBudgetQuery();
   const { isAuth, isLoading: isAuthLoading } = useAuthContext();
   const locale = useLocale();
-  const { tb, tm, tbg } = useAppTranslation();
+  const { tb, tm, tbg, ta } = useAppTranslation();
   const { data, error, isPending } = queryBudget;
+  const [authOpen, setAuthOpen] = useState(false);
   const currentDate = currentMonthYear();
   const monthlyBudget =
     data?.find(
@@ -32,10 +33,16 @@ const MonthlyBudget: React.FC = () => {
       <Container>
         <p className="mb-8 text-center">
           {tbg("signInRequired")}{" "}
-          <Link className="text-teal-700 underline" href={`/${locale}/signin`}>
+          <button className="text-teal-700 underline" onClick={() => setAuthOpen(true)}>
             {tb("signIn")}
-          </Link>
+          </button>
         </p>
+        <AuthModal
+          open={authOpen}
+          onOpenChange={setAuthOpen}
+          contextMessage={ta("monthlyBudgetAuthMessage")}
+          redirectTo={`/${locale}/budget`}
+        />
       </Container>
     );
   }

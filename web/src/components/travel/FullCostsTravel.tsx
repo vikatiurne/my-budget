@@ -1,5 +1,6 @@
 import { IBudget, ITravelCosts } from "@/types/types";
 import React, { useEffect, useState } from "react";
+import { AuthModal } from "../auth/AuthModal";
 import { FormProvider, useForm } from "react-hook-form";
 import AccommodationForm from "./AccommodationForm";
 
@@ -47,6 +48,7 @@ const FullCostsTravel = () => {
   const [showExtraForm, setShowExtraForm] = useState<boolean>(false);
 
   const [activePopap, setActivePopap] = useState<boolean>(false);
+  const [authOpen, setAuthOpen] = useState<boolean>(false);
 
   const [totalPrice, setTotalPrice] = useState<number | null>(null);
 
@@ -125,7 +127,7 @@ const FullCostsTravel = () => {
 
   const showFuelPriceForm = () => setIsFuelPriceForm(true);
 
-  const { tt, tm, ti, tb } = useAppTranslation();
+  const { tt, tm, ti, tb, ta } = useAppTranslation();
 
   const handleUpdateTotal = (payload: { [key: string]: string }) => {
     const key = Object.keys(payload)[0];
@@ -258,9 +260,9 @@ const FullCostsTravel = () => {
               {tt("totalPrice")} <span>{totalPrice} ₴</span>
             </p>
           )}
-          {!!isAuth && !!totalPrice && (
+          {!!totalPrice && (
             <button
-              onClick={() => setActivePopap(true)}
+              onClick={() => (isAuth ? setActivePopap(true) : setAuthOpen(true))}
               disabled={!isValid || !isDirty}
               type="button"
               className=" block py-2 px-4 shadow-md rounded bg-teal-700 text-white md:uppercase text-sm cursor-pointer disabled:bg-gray-300"
@@ -268,6 +270,12 @@ const FullCostsTravel = () => {
               {tb("saveBudget")}
             </button>
           )}
+
+          <AuthModal
+            open={authOpen}
+            onOpenChange={setAuthOpen}
+            contextMessage={ta("saveDataAuthMessage")}
+          />
 
           {activePopap && (
             <Popap active={activePopap} setActive={() => setActivePopap(false)}>

@@ -10,6 +10,7 @@ interface DailyLimitCardProps {
   dailyLimit: number;
   freePool: number;
   daysLeft: number;
+  budgetId: string;
 }
 
 const categories = [
@@ -20,11 +21,11 @@ const categories = [
   { label: "Дозвілля", icon: "🎟" },
 ];
 
-export function DailyLimitCard({ dailyLimit, freePool, daysLeft }: DailyLimitCardProps) {
+export function DailyLimitCard({ dailyLimit, freePool, daysLeft, budgetId }: DailyLimitCardProps) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(categories[0].label);
   const [note, setNote] = useState("");
-  const createTransaction = useCreateTransaction();
+  const createTransaction = useCreateTransaction(budgetId);
 
   const selected = categories.find((c) => c.label === category) ?? categories[0];
   const progress = 0.72;
@@ -35,14 +36,9 @@ export function DailyLimitCard({ dailyLimit, freePool, daysLeft }: DailyLimitCar
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const value = Number(amount);
-    if (!value || value <= 0 || createTransaction.isPending) return;
+    if (!value || value <= 0 || createTransaction.isPending || !budgetId) return;
     createTransaction.mutate(
-      {
-        amount: value,
-        category: selected.label,
-        categoryIcon: selected.icon,
-        title: note.trim() || selected.label,
-      },
+      { amount: value, category: selected.label, categoryIcon: selected.icon, note: note.trim() },
       {
         onSuccess: () => {
           setAmount("");
@@ -125,7 +121,7 @@ export function DailyLimitCard({ dailyLimit, freePool, daysLeft }: DailyLimitCar
             <div className="lg:pt-5">
               <Button
                 type="submit"
-                disabled={createTransaction.isPending}
+                disabled={createTransaction.isPending || !budgetId}
                 className="h-12 w-full bg-[#F5C542] px-8 text-[#2D2A26] hover:bg-[#efbe2f] lg:w-auto"
               >
                 {createTransaction.isPending ? "Зберігаємо..." : "Додати"}

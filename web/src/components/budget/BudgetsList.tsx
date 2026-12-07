@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useAllBudgetQuery } from "@/hooks/useAllBudgetsQuery";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
@@ -13,6 +14,7 @@ import React from "react";
 import remove from "../../../public/images/remove.svg";
 import Container from "../containers/Container";
 import Loader from "../UI/Loader";
+import { AuthModal } from "../auth/AuthModal";
 
 interface BudgetsListProps {
   kind: "monthly" | "trips";
@@ -24,7 +26,8 @@ const BudgetsList: React.FC<BudgetsListProps> = ({ kind }) => {
   const { data, isPending, isError } = query;
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const { tb, tbg, tm, thome } = useAppTranslation();
+  const { tb, tbg, tm, thome, ta } = useAppTranslation();
+  const [authOpen, setAuthOpen] = useState(false);
   const queryKey = ["budgets", userId];
 
   const deleteBudgetMutation = useMutation({
@@ -64,10 +67,16 @@ const BudgetsList: React.FC<BudgetsListProps> = ({ kind }) => {
       <Container>
         <p className="py-8 text-center">
           {tbg("signInRequired")}{" "}
-          <Link className="text-teal-700 underline" href={`/${locale}/signin`}>
+          <button className="text-teal-700 underline" onClick={() => setAuthOpen(true)}>
             {tb("signIn")}
-          </Link>
+          </button>
         </p>
+        <AuthModal
+          open={authOpen}
+          onOpenChange={setAuthOpen}
+          contextMessage={kind === "monthly" ? ta("monthlyBudgetAuthMessage") : ta("saveDataAuthMessage")}
+          redirectTo={kind === "monthly" ? `/${locale}/budgetlist` : `/${locale}/trips`}
+        />
       </Container>
     );
   }
@@ -120,18 +129,13 @@ const BudgetsList: React.FC<BudgetsListProps> = ({ kind }) => {
                   aria-label={`${tb("delete")} ${item.name}`}
                   disabled={deleteBudgetMutation.isPending}
                   onClick={() => deleteBudgetMutation.mutate(item._id)}
-                  className="shrink-0 rounded p-1 hover:bg-red-100 disabled:opacity-50"
+                  className="shrink-0 disabled:opacity-50"
                 >
-                  <Image src={remove} alt="" className="h-6 w-6" />
+                  <Image src={remove} alt="" className="h-4 w-4" />
                 </button>
               </li>
             ))}
           </ul>
-        )}
-        {deleteBudgetMutation.isError && (
-          <p role="alert" className="mt-4 text-center text-red-700">
-            {tm("deleteBudgetError")}
-          </p>
         )}
       </main>
     </Container>

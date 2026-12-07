@@ -13,13 +13,14 @@ import { useDeleteTransaction } from "@/lib/hooks/useBudgetData";
 
 interface ExpensesListProps {
   transactions: Transaction[];
+  budgetId: string;
   selectedCategory: string | null;
   onCategoryChange: (category: string | null) => void;
 }
 
-export function ExpensesList({ transactions, selectedCategory, onCategoryChange }: ExpensesListProps) {
+export function ExpensesList({ transactions, budgetId, selectedCategory, onCategoryChange }: ExpensesListProps) {
   const [query, setQuery] = useState("");
-  const deleteMutation = useDeleteTransaction();
+  const deleteMutation = useDeleteTransaction(budgetId);
   const pendingId = deleteMutation.isPending ? deleteMutation.variables : null;
 
   const categories = useMemo(() => {
@@ -112,7 +113,7 @@ export function ExpensesList({ transactions, selectedCategory, onCategoryChange 
                       size="icon"
                       aria-label="Видалити витрату"
                       onClick={() => deleteMutation.mutate(t.id)}
-                      disabled={isDeleting}
+                      disabled={isDeleting || !budgetId}
                       className="text-muted-foreground hover:text-accent"
                     >
                       <X className="h-4 w-4" />

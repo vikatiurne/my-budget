@@ -33,7 +33,8 @@ class UserService {
     password: string;
   }): Promise<IUser> => {
     const password = await bcrypt.hash(data.password, 10);
-    const user = new User({ ...data, password });
+    const name = data.name?.trim() || data.email.split("@")[0] || "user";
+    const user = new User({ ...data, name, email: data.email.trim(), password });
     await user.save();
     return user;
   };

@@ -1,77 +1,49 @@
 "use client";
+import { useState } from "react";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
 import { useAuthContext } from "@/hooks/useAuthContext";
-import useWindowSize from "@/hooks/useWindowSize";
-import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { AuthModal } from "../auth/AuthModal";
 
 interface AuthBtnProps {
   locale: string;
 }
 
 const AuthBtn: React.FC<AuthBtnProps> = ({ locale }) => {
-  const [btnName, setBtnName] = useState<string>("");
-  const [btn, setBtn] = useState<string>("signUp");
-
-  const windowSize = useWindowSize();
-
-  const params = usePathname();
-
-  const router = useRouter();
-
-  const context = useAuthContext();
-
-  const { isAuth, isLoading, logout } = context;
-
-  const { tb, th } = useAppTranslation();
-  useEffect(() => {
-    if (
-      windowSize &&
-      windowSize.width <= 768 &&
-      params === `/${locale}/signup`
-    ) {
-      setBtnName(tb("signIn"));
-      setBtn("signIn");
-    } else if (!isAuth) {
-      setBtnName(tb("signUp"));
-      setBtn("signUp");
-    } else {
-      setBtnName(tb("logout"));
-      setBtn("logout");
-    }
-  }, [isAuth, windowSize, params, locale, tb]);
-
-  const handleClick = () => {
-    if (isAuth) {
-      logout();
-    } else {
-      router.push(btnName === tb("signUp") ? "/signup" : "/signin");
-    }
-  };
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const { isAuth, isLoading, logout } = useAuthContext();
+  const { tb, ta } = useAppTranslation();
 
   if (isLoading) return null;
 
-  if (
-    windowSize.width <= 768 ||
-    (params !== `/${locale}/signup` && params !== `/${locale}/signin`)
-  ) {
+  const onAuthPage = pathname === `/${locale}/signup` || pathname === `/${locale}/signin`;
+  if (onAuthPage) return null;
+
+  if (isAuth) {
     return (
       <button
-        onClick={handleClick}
-        className="text-left md:mt-0 mt-6 text-amber-100 md:px-4 md:py-1 md:border-amber-50 md:rounded md:shadow md:bg-amber-50 cursor-pointer md:hover:bg-amber-100 md:active:bg-amber-50 md:text-[#856a25]"
+        onClick={() => logout()}
+        className="inline-flex items-center rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
       >
-        {tb(`${btn}`)}
+        {tb("logout")}
       </button>
     );
   }
+
   return (
     <>
-      {windowSize.width > 768 && params === `/${locale}/signup` && (
-        <p className="uppercase text-white font-bold">{th("registration")}</p>
-      )}
-      {windowSize.width > 768 && params === `/${locale}/signin` && (
-        <p className="uppercase text-white font-bold">{th("login")}</p>
-      )}
+      <button
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
+      >
+        {tb("signIn")}
+      </button>
+      <AuthModal
+        open={open}
+        onOpenChange={setOpen}
+        contextMessage={ta("defaultAuthMessage")}
+      />
     </>
   );
 };
