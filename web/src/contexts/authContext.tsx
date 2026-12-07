@@ -78,7 +78,7 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
       queryClient.setQueryData(["auth"], null);
       setTextErr("");
       void signOut({ redirect: false }).catch(() => undefined);
-      router.push("/signin");
+      router.push("/");
     },
   });
 
