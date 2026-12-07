@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import Header from "@/components/layout/Header";
 import AuthProviderWrapper from "@/hoc/AuthProviderWrapper";
+import { BackendSessionSync } from "@/components/auth/BackendSessionSync";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
@@ -30,6 +31,7 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body className={`${inter.variable} antialiased`}>
         <QueryProvider>
+          <BackendSessionSync />
           <NextIntlClientProvider>
             <AuthProviderWrapper>
               <Header locale={locale} />

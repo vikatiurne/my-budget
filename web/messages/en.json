@@ -195,6 +195,8 @@
     "noBudget": "Budget for this month didn't set!",
     "budgetLoadError": "Couldn't load the budget. Please reload the page.",
     "retry": "Try again",
-    "deleteBudgetError": "Couldn't delete this budget. Please try again."
+    "deleteBudgetError": "Couldn't delete this budget. Please try again.",
+    "logoutConfirmTitle": "Log out?",
+    "logoutConfirmText": "You will need to sign in again to access your budget and trips."
   }
 }

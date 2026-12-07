@@ -3,6 +3,7 @@ import { ErrorResponse, AuthCredentials, AuthUser } from "@/types/types";
 import { getCurrentUser, login, logout as logoutRequest, registration } from "@/utils/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import axios, { AxiosError } from "axios";
+import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useMemo, useState } from "react";
 
@@ -10,6 +11,7 @@ interface AuthContextType {
   isAuth: boolean;
   isLoading: boolean;
   userId: string;
+  user: AuthUser | null;
   textErr: string;
   auth: (data: AuthCredentials) => void;
   logout: () => void;
@@ -75,6 +77,7 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
     onSuccess: () => {
       queryClient.setQueryData(["auth"], null);
       setTextErr("");
+      void signOut({ redirect: false }).catch(() => undefined);
       router.push("/signin");
     },
   });
@@ -86,8 +89,9 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
   const logout = useCallback(() => logoutMutation.mutate(), [logoutMutation]);
 
   const setErr = useCallback((err: string) => setTextErr(err), []);
-  const isAuth = !!authQuery.data;
-  const userId = authQuery.data?._id ?? "";
+  const user = authQuery.data ?? null;
+  const isAuth = !!user;
+  const userId = user?._id ?? "";
   const errorMessage = authQuery.error
     ? "Unable to verify your sign-in session. Please reload the page."
     : textErr;
@@ -101,13 +105,14 @@ export const AuthProvirer: React.FC<AuthProvirerProps> = ({
       isAuth,
       isLoading: authQuery.isPending,
       userId,
+      user,
       textErr: errorMessage,
       auth,
       logout,
       setErr,
       setAuthUser,
     }),
-    [isAuth, authQuery.isPending, userId, errorMessage, auth, logout, setErr, setAuthUser]
+    [isAuth, authQuery.isPending, userId, user, errorMessage, auth, logout, setErr, setAuthUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

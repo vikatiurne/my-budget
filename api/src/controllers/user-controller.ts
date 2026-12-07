@@ -84,6 +84,38 @@ class UserController {
     }
   };
 
+  googleSync = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { email, name, image } = req.body ?? {};
+      if (typeof email !== "string" || !email.trim()) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const user = await userService.syncGoogleUser({
+        email,
+        name: typeof name === "string" ? name : undefined,
+        image: typeof image === "string" ? image : undefined,
+      });
+      const accessToken = await createSession(String(user._id), res);
+
+      return res.status(200).json({
+        user: toPublicUser(user),
+        access_token: accessToken,
+      });
+    } catch (error: unknown) {
+      if (hasErrorCode(error, 11000)) {
+        return res
+          .status(400)
+          .json({ message: "User with such email already exist!" });
+      }
+      next(error);
+    }
+  };
+
   me = async (
     req: Request,
     res: Response,
