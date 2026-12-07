@@ -1,96 +1,141 @@
 "use client";
+
 import { useAllBudgetQuery } from "@/hooks/useAllBudgetsQuery";
+import { useAuthContext } from "@/hooks/useAuthContext";
+import { useAppTranslation } from "@/hooks/useAppTranslation";
+import { IBudgetUpdate } from "@/types/types";
+import { deleteBudget } from "@/utils/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import Link from "next/link";
+import Image from "next/image";
 import React from "react";
 import remove from "../../../public/images/remove.svg";
-import Image from "next/image";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteBudget } from "@/utils/api";
-import { IBudgetUpdate } from "@/types/types";
-import { useRouter } from "next/navigation";
-import { useAppTranslation } from "@/hooks/useAppTranslation";
+import Container from "../containers/Container";
 import Loader from "../UI/Loader";
 
-const BudgetsList = () => {
+interface BudgetsListProps {
+  kind: "monthly" | "trips";
+}
+
+const BudgetsList: React.FC<BudgetsListProps> = ({ kind }) => {
+  const { isAuth, isLoading: isAuthLoading, userId } = useAuthContext();
   const query = useAllBudgetQuery();
-
-  const { data, isPending } = query;
-
-  const router = useRouter();
-
+  const { data, isPending, isError } = query;
+  const locale = useLocale();
   const queryClient = useQueryClient();
+  const { tb, tbg, tm, thome } = useAppTranslation();
+  const queryKey = ["budgets", userId];
 
   const deleteBudgetMutation = useMutation({
     mutationFn: (id: string) => deleteBudget(id),
-    onMutate: async (id: string) => {
-      await queryClient.cancelQueries({ queryKey: ["budgets"] });
-
-      const prevBudget =
-        queryClient.getQueryData<IBudgetUpdate[]>(["budgets"]) ?? [];
-      const optimisticBudget = prevBudget.filter((item) => item._id !== id);
-
-      queryClient.setQueryData(["budgets"], optimisticBudget);
-      return { prevBudget };
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previousBudgets =
+        queryClient.getQueryData<IBudgetUpdate[]>(queryKey);
+      if (previousBudgets) {
+        queryClient.setQueryData(
+          queryKey,
+          previousBudgets.filter((item) => item._id !== id)
+        );
+      }
+      return { previousBudgets };
     },
-    onError: (err, newBubget, context) => {
-      queryClient.setQueryData(["budgets"], context?.prevBudget);
+    onError: (_error, _id, context) => {
+      if (context?.previousBudgets) {
+        queryClient.setQueryData(queryKey, context.previousBudgets);
+      }
     },
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["budgets"] });
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 
-  const handleDelete = (budgetId: string) => {
-    deleteBudgetMutation.mutate(budgetId);
-  };
+  if (isAuthLoading) {
+    return (
+      <Container>
+        <p className="py-8 text-center">{tm("loading")}</p>
+      </Container>
+    );
+  }
 
-  const { tm, tbg } = useAppTranslation();
+  if (!isAuth) {
+    return (
+      <Container>
+        <p className="py-8 text-center">
+          {tbg("signInRequired")}{" "}
+          <Link className="text-teal-700 underline" href={`/${locale}/signin`}>
+            {tb("signIn")}
+          </Link>
+        </p>
+      </Container>
+    );
+  }
 
   if (isPending) {
     return (
-      <>
-        <p className="mb-8 text-center">
+      <Container>
+        <p className="py-4 text-center">
           {tm("loading")}
           {tm("getBudgetList")}
         </p>
         <Loader loading={isPending} size={150} />
-      </>
-    );
-  } else {
-    return (
-      <>
-        <h6 className="mb-2 text-xl text-center font-bold underline">
-          {tbg("budgetList")}
-        </h6>
-        <ul className="mb-4 flex flex-col col-start-2 list-disc text-center">
-          {data?.map((item) => (
-            <button
-              onClick={() => router.push(`/budget/${item._id}`)}
-              key={item._id}
-              className="text-center"
-            >
-              <li className="w-[21rem] sm:w-[35rem] mx-auto pl-4 flex items-center justify-between  p-2 bordeb-b-gray-100  hover:bg-[#d5e2df] hover:rounded cursor-pointer">
-                <div className="flex gap-2">
-                  <p className="list-item">{item.name}</p>
-                  <p>-</p>
-                  <p>{item.budget} ₴</p>
-                </div>
-                <Image
-                  src={remove}
-                  alt="bin"
-                  className="pl-4 w-8 transition-transform duration-200 transform hover:scale-125 hover:translate hover:translate "
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(item._id);
-                  }}
-                />
-              </li>
-            </button>
-          ))}
-        </ul>
-      </>
+      </Container>
     );
   }
+
+  const visibleBudgets = (data ?? []).filter((item) =>
+    kind === "monthly"
+      ? item.name.startsWith("monthly budget:")
+      : !item.name.startsWith("monthly budget:")
+  );
+  const title = kind === "monthly" ? tbg("budgetList") : thome("trips");
+  const emptyMessage =
+    kind === "monthly" ? tbg("noBudgets") : thome("noTrips");
+
+  return (
+    <Container>
+      <main className="py-6">
+        <h1 className="mb-5 text-center text-2xl font-bold">{title}</h1>
+        {isError ? (
+          <p className="text-center text-red-700">{tm("budgetLoadError")}</p>
+        ) : visibleBudgets.length === 0 ? (
+          <p className="text-center text-gray-600">{emptyMessage}</p>
+        ) : (
+          <ul className="mx-auto flex max-w-3xl flex-col gap-2">
+            {visibleBudgets.map((item) => (
+              <li
+                key={item._id}
+                className="flex items-center justify-between gap-4 rounded-lg bg-white p-3 shadow-sm hover:bg-teal-50"
+              >
+                <Link
+                  href={`/${locale}/budget/${item._id}`}
+                  className="flex min-w-0 flex-1 items-center justify-between gap-4"
+                >
+                  <span className="truncate font-medium">{item.name}</span>
+                  <span className="shrink-0">{item.budget} ₴</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`${tb("delete")} ${item.name}`}
+                  disabled={deleteBudgetMutation.isPending}
+                  onClick={() => deleteBudgetMutation.mutate(item._id)}
+                  className="shrink-0 rounded p-1 hover:bg-red-100 disabled:opacity-50"
+                >
+                  <Image src={remove} alt="" className="h-6 w-6" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {deleteBudgetMutation.isError && (
+          <p role="alert" className="mt-4 text-center text-red-700">
+            {tm("deleteBudgetError")}
+          </p>
+        )}
+      </main>
+    </Container>
+  );
 };
 
 export default BudgetsList;

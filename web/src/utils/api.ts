@@ -7,6 +7,7 @@ import {
   ICalculationInfo,
   IBudgetUpdate,
   Income,
+  IMonthlyDashboardSummary,
 } from "@/types/types";
 import axios from "axios";
 
@@ -64,6 +65,15 @@ export const getBudgetById = async (
 };
 export const getBudgets = async (userId: string): Promise<IBudgetUpdate[]> => {
   const res = await api.get(`/budget/getAllBudgets/${userId}`);
+  return res.data;
+};
+export const getDashboard = async (
+  mounth: string,
+  year: string
+): Promise<IMonthlyDashboardSummary> => {
+  const res = await api.get(
+    `/budget/getDashboard?mounth=${mounth}&year=${year}`
+  );
   return res.data;
 };
 export const updateBudget = async (

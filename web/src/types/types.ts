@@ -37,6 +37,22 @@ export interface IExpense {
   budget_id: string;
 }
 
+export interface IDashboardTransaction {
+  id: string;
+  type: "expense" | "income";
+  title: string;
+  amount: number;
+  createdAt: string;
+}
+
+export interface IMonthlyDashboardSummary {
+  hasBudget: boolean;
+  currentBalance: number | null;
+  incomeTotal: number;
+  expenseTotal: number;
+  recentTransactions: IDashboardTransaction[];
+}
+
 export interface ErrorResponse {
   message: string;
 }

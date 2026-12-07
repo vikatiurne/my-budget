@@ -1,5 +1,24 @@
+import mongoose from "mongoose";
 import Budget, { IBudget, IDate } from "../models/Budget";
+import Expense from "../models/Expenses";
+import Income from "../models/Incomes";
 import { ExpenseStats, minMaxAvarage } from "../utils/minMaxAvarage";
+
+export interface DashboardTransaction {
+  id: string;
+  type: "expense" | "income";
+  title: string;
+  amount: number;
+  createdAt: Date;
+}
+
+export interface MonthlyDashboardSummary {
+  hasBudget: boolean;
+  currentBalance: number | null;
+  incomeTotal: number;
+  expenseTotal: number;
+  recentTransactions: DashboardTransaction[];
+}
 
 class BudgetService {
   addBudget = async (
@@ -60,6 +79,75 @@ class BudgetService {
     } catch (error: any) {
       throw error;
     }
+  };
+
+  getMonthlyDashboardSummary = async (
+    userId: string,
+    date: IDate
+  ): Promise<MonthlyDashboardSummary> => {
+    const budget = await Budget.findOne({
+      user_id: userId,
+      name: `monthly budget:${date.mounth}_${date.year}`,
+    });
+
+    if (!budget) {
+      return {
+        hasBudget: false,
+        currentBalance: null,
+        incomeTotal: 0,
+        expenseTotal: 0,
+        recentTransactions: [],
+      };
+    }
+
+    const budgetId = new mongoose.Types.ObjectId(String(budget._id));
+    const budgetFilter = { budget_id: budgetId };
+    const [incomeTotals, expenseTotals, recentIncomes, recentExpenses] =
+      await Promise.all([
+        Income.aggregate<{ total: number }>([
+          { $match: budgetFilter },
+          { $group: { _id: null, total: { $sum: "$price" } } },
+        ]),
+        Expense.aggregate<{ total: number }>([
+          { $match: budgetFilter },
+          { $group: { _id: null, total: { $sum: "$price" } } },
+        ]),
+        Income.find(budgetFilter)
+          .sort({ createdAt: -1, _id: -1 })
+          .limit(5)
+          .select("title price createdAt"),
+        Expense.find(budgetFilter)
+          .sort({ createdAt: -1, _id: -1 })
+          .limit(5)
+          .select("title price createdAt"),
+      ]);
+
+    const recentTransactions: DashboardTransaction[] = [
+      ...recentIncomes.map((item) => ({
+        id: String(item._id),
+        type: "income" as const,
+        title: item.title,
+        amount: item.price,
+        createdAt: item.createdAt,
+      })),
+      ...recentExpenses.map((item) => ({
+        id: String(item._id),
+        type: "expense" as const,
+        title: item.title,
+        amount: item.price,
+        createdAt: item.createdAt,
+      })),
+    ]
+      .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
+      .slice(0, 5);
+
+    return {
+      hasBudget: true,
+      currentBalance: budget.budget,
+      incomeTotal: incomeTotals[0]?.total ?? 0,
+      expenseTotal: expenseTotals[0]?.total ?? 0,
+      recentTransactions,
+    };
   };
 
   getBudgetById = async (

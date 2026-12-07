@@ -163,9 +163,9 @@ const FullCostsTravel = () => {
           setActive={() => setIsFuelPriceForm(false)}
         />
       )}
-      <h1 className="mb-8 text-3xl font-black text-center">
+      <h2 className="mb-8 text-3xl font-black text-center">
         {tt("CalculateTripBudget")}
-      </h1>
+      </h2>
       <div className="mb-6 flex flex-wrap gap-6 justify-center">
         <Icon
           onClick={() => toggleForm(setShowAccomondationForm)}

@@ -6,6 +6,7 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  transpilePackages: ["recharts"],
   images: {
     domains: ["www.themealdb.com"],
   },

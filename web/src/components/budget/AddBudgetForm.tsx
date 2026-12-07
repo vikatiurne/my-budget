@@ -77,7 +77,7 @@ const AddBudgetForm: React.FC = () => {
 
   const handleMonthingBudget = () => {
     const { data } = queryBudget;
-    if (!data) {
+    if (!data?.length) {
       setIsMonthlybudget(true);
       setShowForm((prev) => (prev === "month" ? null : "month"));
     } else {

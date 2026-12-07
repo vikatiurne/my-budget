@@ -14,6 +14,30 @@
     "enterPass":"Enter your password",
     "haveAccount": "Do you have account?"
   } ,
+  "Home":{
+    "eyebrow":"My Budget",
+    "title":"Your budget at a glance",
+    "subtitle":"A clear overview of your money this month.",
+    "budgetTitle":"Manage my budget",
+    "budgetDescription":"Set up a monthly budget and keep income and expenses organized.",
+    "tripTitle":"Plan a trip",
+    "tripDescription":"Estimate transportation, accommodation, food, and other travel costs.",
+    "tripAction":"Open trip calculator",
+    "availableBalance":"Current balance",
+    "incomeThisMonth":"Income this month",
+    "expensesThisMonth":"Expenses this month",
+    "recentTransactions":"Recent transactions",
+    "noTransactions":"No transactions yet this month.",
+    "noMonthlyBudget":"You haven't created a monthly budget yet.",
+    "createMonthlyBudget":"Create monthly budget",
+    "openMonthlyBudget":"Open monthly budget",
+    "trips":"Saved trips",
+    "noTrips":"No saved trips yet.",
+    "tripCalculator":"Trip calculator",
+    "dashboardLoadError":"Couldn't load your dashboard. Please try again.",
+    "expense":"Expense",
+    "income":"Income"
+  },
   "Budget":{
     "home":"Home",
     "monthlyBudget":"Mounthly Budget",
@@ -23,7 +47,9 @@
     "forTrip": "for trip",
     "messageBudget":"Budget for this month was set.",
     "goBudgetList":"Go to the budget?",
-     "checkMonthlyBudget":"checking the budget availability"
+     "checkMonthlyBudget":"checking the budget availability",
+    "signInRequired":"Sign in to view your budget.",
+    "noBudgets":"No monthly budgets yet."
   },
   "Expense":{
     "prodacts":"prodacts",
@@ -153,6 +179,9 @@
     "getBudget" : "Get budget...",
     "getBudgetList" : "Get budgets list...",
     "required":"This field is required",
-    "noBudget":"Budget for this month didn't set!"
+    "noBudget":"Budget for this month didn't set!",
+    "budgetLoadError":"Couldn't load the budget. Please reload the page.",
+    "retry":"Try again",
+    "deleteBudgetError":"Couldn't delete this budget. Please try again."
   }
 }  
