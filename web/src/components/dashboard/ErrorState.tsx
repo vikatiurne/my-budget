@@ -21,7 +21,7 @@ export function ErrorState({ message, onRetry }: ErrorStateProps) {
           <p className="mt-2 max-w-md text-sm text-muted-foreground">
             {message || "Сталася помилка під час завантаження даних. Перевірте з'єднання та спробуйте ще раз."}
           </p>
-          <Button onClick={onRetry} className="mt-6">
+          <Button onClick={onRetry} className="mt-6 w-full sm:w-auto">
             Спробувати ще раз
           </Button>
         </CardContent>

@@ -1,11 +1,11 @@
 "use client";
 
 import Container from "@/components/containers/Container";
-import FullCostsTravel from "@/components/travel/FullCostsTravel";
+import TravelCalculator from "@/components/travelCalculator/TravelCalculator";
 
 const CalculatorPage = () => (
   <Container>
-    <FullCostsTravel />
+    <TravelCalculator />
   </Container>
 );
 

@@ -47,19 +47,19 @@ export default function CalculatorTeaser() {
 
         <Link
           href={href}
-          className="mt-8 inline-flex items-center gap-2 rounded-xl bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+          className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground transition hover:opacity-90 sm:w-auto"
         >
           {t("cta")}
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="mt-8 rounded-2xl bg-white p-6 shadow-md">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mt-8 ">
+        <div className="flex justify-between">
           <span className="text-xs font-bold uppercase tracking-wide text-accent">{t("previewLabel")}</span>
           <Link
             href={href}
-            className="inline-flex items-center gap-1.5 rounded-full bg-muted px-4 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted/70"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-muted px-4 py-1.5 text-xs font-semibold text-foreground transition hover:bg-muted/70 "
           >
             {t("previewOpen")}
             <ArrowRight className="h-3.5 w-3.5" />

@@ -71,17 +71,17 @@ const EditExpense: React.FC<EditExpenseProps> = ({ expense }) => {
                 {...register("price", { required: tm("required") })}
               />
             </div>
-            <div className="flex gap-4 items-center justify-center">
+            <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-center">
               <button
                 type="submit"
-                className="py-2 px-4 shadow rounded cursor-pointer bg-blue-200 text-[#6e5514] hover:bg-blue-300 hover:text-white"
+                className="w-full rounded bg-blue-200 px-4 py-2 text-[#6e5514] shadow cursor-pointer hover:bg-blue-300 hover:text-white sm:w-auto"
               >
                 {tb("save")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowPopap(false)}
-                className="py-2 px-2.5 shadow rounded cursor-pointer bg-yellow-200 text-[#6e5514] hover:bg-yellow-300 hover:text-white"
+                className="w-full rounded bg-yellow-200 px-2.5 py-2 text-[#6e5514] shadow cursor-pointer hover:bg-yellow-300 hover:text-white sm:w-auto"
               >
                 {tb("cancel")}
               </button>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { toast } from "sonner";
@@ -17,6 +17,7 @@ interface AuthModalProps {
   onOpenChange: (open: boolean) => void;
   contextMessage: string;
   redirectTo?: string;
+  initialMode?: Mode;
 }
 
 type Mode = "signin" | "signup";
@@ -32,16 +33,20 @@ function GoogleIcon() {
   );
 }
 
-export function AuthModal({ open, onOpenChange, contextMessage, redirectTo }: AuthModalProps) {
+export function AuthModal({ open, onOpenChange, contextMessage, redirectTo, initialMode = "signin" }: AuthModalProps) {
   const router = useRouter();
   const { setAuthUser } = useAuthContext();
   const { ta, tb, th } = useAppTranslation();
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isPending, setIsPending] = useState(false);
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (open) setMode(initialMode);
+  }, [open, initialMode]);
 
   function reset() {
     setEmail("");

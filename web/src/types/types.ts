@@ -143,6 +143,25 @@ export interface ICalculationInfo {
   total: number;
 }
 
+export interface ITravelExpense {
+  id: string;
+  title: string;
+  category: string;
+  amount: number;
+  currency: string;
+  split_type: "shared" | "individual";
+}
+
+export interface ISaveTravelPayload {
+  title: string;
+  travelers: number;
+  days: number;
+  currency: string;
+  total_amount: number;
+  total: number;
+  expenses: ITravelExpense[];
+}
+
 export interface TotalValueField {
   field: string;
   totalField: string;

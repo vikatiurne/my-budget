@@ -1,0 +1,35 @@
+import type { CategoryDef, CategoryKey } from "./categories";
+import type { Currency } from "./currency";
+
+export type SplitType = "shared" | "individual";
+
+export interface FuelDetails {
+  distance: number;
+  mileage: number;
+  price: number;
+  roundTrip: boolean;
+}
+
+export interface FuelComputation {
+  oneWay: number;
+  mileage: number;
+  price: number;
+  effectiveDistance: number;
+  liters: number;
+  cost: number;
+}
+
+export interface Expense {
+  id: string;
+  title: string;
+  category: CategoryKey;
+  amount: number;
+  currency: Currency;
+  splitType: SplitType;
+  fuel?: FuelDetails;
+}
+
+export interface ActiveCategory extends CategoryDef {
+  amount: number;
+  share: number;
+}
