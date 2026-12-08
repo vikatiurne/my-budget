@@ -8,6 +8,7 @@ import {
   IBudgetUpdate,
   Income,
   IMonthlyDashboardSummary,
+  ISaveTravelPayload,
 } from "@/types/types";
 import axios from "axios";
 
@@ -155,6 +156,13 @@ export const deleteExpense = async (id: string): Promise<IExpense> => {
 };
 
 //travel
+export const saveTravel = async (
+  data: ISaveTravelPayload
+): Promise<ICalculationInfo[]> => {
+  const res = await api.post("/calculation/createCalculation", { data });
+  return res.data;
+};
+
 export const createTravel = async (
   data: ITravelCosts
 ): Promise<ICalculationInfo[]> => {

@@ -26,7 +26,7 @@ function LockedDashboardPreview({ onUnlock }: { onUnlock: () => void }) {
         <button
           type="button"
           onClick={onUnlock}
-          className="inline-flex items-center rounded-full bg-muted px-4 py-1.5 text-sm font-medium text-foreground transition hover:bg-muted/70"
+          className="inline-flex items-center justify-center rounded-full bg-muted px-4 py-1.5 text-sm font-medium text-foreground transition hover:bg-muted/70 w-auto"
         >
           {t("lockedBadge")}
         </button>
@@ -129,17 +129,17 @@ export default function Landing() {
 
         <p className="mt-5 max-w-3xl text-lg text-muted-foreground">{t("subtitle")}</p>
 
-        <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
+        <div className="mt-8 flex justify-center w-full max-w-sm flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:items-center">
           <Link
             href={`/${locale}/calculator`}
-            className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 sm:w-auto"
           >
             {t("tryCalculator")}
           </Link>
           <Button
             type="button"
             onClick={() => setAuthOpen(true)}
-            className="h-11 px-5 bg-muted! text-primary! hover:bg-muted/90"
+            className="h-11 w-full px-5 bg-muted! text-primary! hover:bg-muted/90 sm:w-auto"
           >
             {t("viewDashboard")}
           </Button>
@@ -160,7 +160,7 @@ export default function Landing() {
 
       <Benefits />
 
-      <Footer onCreateAccount={() => setAuthOpen(true)} />
+      <Footer />
 
       <AuthModal
         open={authOpen}

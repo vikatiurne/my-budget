@@ -96,17 +96,17 @@ const AddBudgetForm: React.FC = () => {
       <h4 className="mb-8 text-3xl font-black text-center">
         {tbg("addBudget")}
       </h4>
-      <div className="flex gap-6 justify-center items-center mb-8">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-center sm:gap-6">
         <button
           onClick={handleMonthingBudget}
-          className="py-2.5 px-4 mr-6 shadow-md rounded bg-[#daa520] text-white uppercase text-sm cursor-pointer"
+          className="w-full rounded bg-[#daa520] px-4 py-2.5 text-sm uppercase text-white shadow-md cursor-pointer sm:mr-6 sm:w-auto"
         >
           {tbg("forMonth")}
         </button>
 
         <button
           onClick={handleTripBudget}
-          className="py-2.5 px-4 shadow-md rounded bg-[#daa520] text-white uppercase text-sm cursor-pointer"
+          className="w-full rounded bg-[#daa520] px-4 py-2.5 text-sm uppercase text-white shadow-md cursor-pointer sm:w-auto"
         >
           {tbg("forTrip")}
         </button>
@@ -158,7 +158,7 @@ const AddBudgetForm: React.FC = () => {
               </label>
             </div>
             <button
-              className="py-2 px-4 w-50 shadow-md rounded bg-[#daa520] text-white uppercase text-sm cursor-pointer"
+              className="w-full rounded bg-[#daa520] px-4 py-2 text-sm uppercase text-white shadow-md cursor-pointer sm:w-auto"
               type="submit"
             >
               {tb("apply")}

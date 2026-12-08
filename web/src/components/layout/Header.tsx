@@ -1,25 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
 import budgetLogo from "../../../public/images/budgetlogo.png";
 import LanguageSwitcher from "../header/LanguageSwitcher";
 import { UserMenu } from "../header/UserMenu";
 import { AuthModal } from "../auth/AuthModal";
+import { MobileMenu, type MobileNavLink } from "./MobileMenu";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
+
+type AuthMode = "signin" | "signup";
+
+let mobileMenuOpen = false;
+
+function readMobileMenuOpen() {
+  if (typeof window === "undefined") return false;
+  return mobileMenuOpen;
+}
+
+function writeMobileMenuOpen(open: boolean) {
+  mobileMenuOpen = open;
+}
 
 const Header = ({ locale }: { locale: string }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { isAuth, isLoading, logout, user } = useAuthContext();
-  const { tb, tbg, thome, ta } = useAppTranslation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { tb, tbg, th, thome, ta } = useAppTranslation();
+  const [isMenuOpen, setIsMenuOpen] = useState(readMobileMenuOpen);
   const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("signin");
   const [authMessage, setAuthMessage] = useState("");
+
+  const handleMenuOpenChange = (open: boolean) => {
+    writeMobileMenuOpen(open);
+    setIsMenuOpen(open);
+  };
 
   const handleLanguageChange = (newLanguage: "en" | "uk") => {
     if (locale !== newLanguage) {
@@ -36,13 +55,25 @@ const Header = ({ locale }: { locale: string }) => {
         { href: `/${locale}/trips`, label: thome("trips") },
         { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]
-    : [{ href: `/${locale}`, label: thome("tripCalculator") }];
+    : [{ href: `/${locale}`, label: tbg("home") }];
+
+  const mobileLinks: MobileNavLink[] = isAuth
+    ? [
+        { href: `/${locale}`, label: tbg("home") },
+        { href: `/${locale}/calculator`, label: thome("tripCalculator") },
+        { href: `/${locale}/budgetlist`, label: th("dashboard") },
+        { href: `/${locale}/trips`, label: thome("trips") },
+      ]
+    : [
+        { href: `/${locale}`, label: tbg("home") },
+        { href: `/${locale}/calculator`, label: thome("tripCalculator") },
+      ];
 
   const isActive = (href: string) => pathname === href;
-  const closeMenu = () => setIsMenuOpen(false);
 
-  const openAuth = (message: string) => {
+  const openAuth = (message: string, mode: AuthMode = "signin") => {
     setAuthMessage(message);
+    setAuthMode(mode);
     setAuthOpen(true);
   };
 
@@ -50,7 +81,7 @@ const Header = ({ locale }: { locale: string }) => {
     if (isAuth) {
       logout();
     } else {
-      openAuth(ta("defaultAuthMessage"));
+      openAuth(ta("defaultAuthMessage"), "signin");
     }
   };
 
@@ -58,29 +89,20 @@ const Header = ({ locale }: { locale: string }) => {
     <div className="mx-4 mt-4 sm:mx-6 lg:mx-auto lg:max-w-[1360px] px-4 sm:px-6">
       <header className="rounded-full bg-white px-4 py-2 shadow-lg">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={isMenuOpen}
-              onClick={() => setIsMenuOpen((open) => !open)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted md:hidden"
-            >
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-
-            <Link href={`/${locale}`} className="flex items-center gap-2.5">
-              <Image
-                src={budgetLogo}
-                alt="budgetlogo"
-                className="h-10 w-10 cursor-pointer"
-                title="home"
-              />
-              <span className="text-base font-bold tracking-tight text-foreground">
-                {thome("eyebrow")}
-              </span>
-            </Link>
-          </div>
+          <Link
+            href={`/${locale}`}
+            className="flex min-w-0 items-center gap-2.5"
+          >
+            <Image
+              src={budgetLogo}
+              alt="budgetlogo"
+              className="h-10 w-10 cursor-pointer"
+              title="home"
+            />
+            <span className="hidden text-base font-bold tracking-tight text-foreground md:inline">
+              {thome("eyebrow")}
+            </span>
+          </Link>
 
           <nav
             aria-label="Main navigation"
@@ -101,10 +123,10 @@ const Header = ({ locale }: { locale: string }) => {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 md:flex">
             <LanguageSwitcher onchange={handleLanguageChange} locale={locale} />
-            {!isLoading && (
-              isAuth ? (
+            {!isLoading &&
+              (isAuth ? (
                 <UserMenu user={user} onLogout={logout} />
               ) : (
                 <button
@@ -112,48 +134,32 @@ const Header = ({ locale }: { locale: string }) => {
                   onClick={handleAuth}
                   className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
                 >
-                  <LogOut className="h-4 w-4 sm:hidden" />
                   <span>{tb("signIn")}</span>
                 </button>
-              )
-            )}
+              ))}
           </div>
+
+          <MobileMenu
+            open={isMenuOpen}
+            onOpenChange={handleMenuOpenChange}
+            locale={locale}
+            links={mobileLinks}
+            isAuth={isAuth}
+            isLoading={isLoading}
+            isActive={isActive}
+            onLanguageChange={handleLanguageChange}
+            onSignIn={() => openAuth(ta("defaultAuthMessage"), "signin")}
+            onSignUp={() => openAuth(ta("defaultAuthMessage"), "signup")}
+            onLogout={logout}
+          />
         </div>
       </header>
-
-      {isMenuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            className="absolute inset-0 bg-black/20 backdrop-blur-[2px]"
-            onClick={closeMenu}
-          />
-          <div className="absolute left-4 right-4 top-[76px] rounded-3xl border border-border bg-white p-3 shadow-xl">
-            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={closeMenu}
-                  className={`rounded-2xl px-4 py-3 text-sm font-medium transition-colors ${
-                    isActive(link.href)
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </div>
-      )}
 
       <AuthModal
         open={authOpen}
         onOpenChange={setAuthOpen}
         contextMessage={authMessage || ta("defaultAuthMessage")}
+        initialMode={authMode}
       />
     </div>
   );

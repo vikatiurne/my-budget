@@ -79,7 +79,7 @@ const ExpensesList: React.FC<ExpensesListProps> = ({ budget }) => {
             endDate?.getTime() !== new Date(period.end).getTime()) && (
             <button
               onClick={handleResetDate}
-              className="py-2 px-4 shadow-md rounded bg-[#daa520] text-white uppercase text-sm cursor-pointer"
+              className="w-full rounded bg-[#daa520] px-4 py-2 text-sm uppercase text-white shadow-md cursor-pointer sm:w-auto"
             >
               {tb("resetPeriod")}
             </button>
@@ -102,21 +102,21 @@ const ExpensesList: React.FC<ExpensesListProps> = ({ budget }) => {
         </ul>
       ) : null}
       {(page > 1 || data?.hasMore) && (
-        <div className="mb-6 flex justify-center gap-4">
+        <div className="mb-6 flex flex-col items-stretch gap-2 sm:flex-row sm:justify-center sm:gap-4">
           <button
             type="button"
             disabled={page === 1 || isFetching}
             onClick={() => setPage((currentPage) => currentPage - 1)}
-            className="rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {tb("previousPage")}
           </button>
-          <span className="self-center">{page}</span>
+          <span className="self-center text-center">{page}</span>
           <button
             type="button"
             disabled={!data?.hasMore || isFetching}
             onClick={() => setPage((currentPage) => currentPage + 1)}
-            className="rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded bg-[#daa520] px-4 py-2 text-sm text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {tb("nextPage")}
           </button>
