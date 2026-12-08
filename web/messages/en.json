@@ -117,7 +117,24 @@
       "error": "Enter the distance and valid fuel data",
       "added": "Fuel expense added",
       "updated": "Fuel expense updated"
-    }
+    },
+    "additionalSettings": "Additional settings",
+    "expenseSettingsTitle": "Expense settings",
+    "quantity": "Quantity (pcs)",
+    "dailyExpense": "Daily expense",
+    "dailyExpenseHint": "This amount is spent every day",
+    "daysCountLabel": "Number of days",
+    "daysCountHint": "Quantity of days",
+    "forWhom": "For whom",
+    "forOnePerson": "For one person",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "qtyBadge": "{count} pcs",
+    "daysBadge": "{days, plural, one {# day} other {# days}}",
+    "qtyDaysBadge": "{count} pcs/{days, plural, one {# day} other {# days}}",
+    "breakdownQty": "{count} pcs × {amount}",
+    "breakdownDaily": "{days, plural, one {# day} other {# days}} × {amount}",
+    "breakdownQtyDaily": "{count} pcs × {days, plural, one {# day} other {# days}} × {amount}"
   },
   "CurrencyRates": {
     "title": "Rate per 1 UAH (₴)",

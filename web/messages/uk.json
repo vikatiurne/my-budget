@@ -117,7 +117,24 @@
       "error": "Вкажіть відстань та коректні дані пального",
       "added": "Витрату на пальне додано",
       "updated": "Витрату на пальне оновлено"
-    }
+    },
+    "additionalSettings": "Додаткові налаштування",
+    "expenseSettingsTitle": "Налаштування витрати",
+    "quantity": "Кількість (шт.)",
+    "dailyExpense": "Щоденна витрата",
+    "dailyExpenseHint": "Ця сума витрачається щодня",
+    "daysCountLabel": "Кількість днів",
+    "daysCountHint": "Кількість днів",
+    "forWhom": "Для кого",
+    "forOnePerson": "На одного",
+    "apply": "Застосувати",
+    "cancel": "Скасувати",
+    "qtyBadge": "{count} шт.",
+    "daysBadge": "{days, plural, one {# день} few {# дні} many {# днів} other {# днів}}",
+    "qtyDaysBadge": "{count} шт/{days, plural, one {# день} few {# дні} many {# днів} other {# днів}}",
+    "breakdownQty": "{count} шт. × {amount}",
+    "breakdownDaily": "{days, plural, one {# день} few {# дні} many {# днів} other {# днів}} × {amount}",
+    "breakdownQtyDaily": "{count} шт. × {days, plural, one {# день} few {# дні} many {# днів} other {# днів}} × {amount}"
   },
   "CurrencyRates": {
     "title": "Курс до 1 UAH (₴)",

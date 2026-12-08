@@ -26,6 +26,9 @@ export interface Expense {
   amount: number;
   currency: Currency;
   splitType: SplitType;
+  quantity: number;
+  isDaily: boolean;
+  daysCount: number;
   fuel?: FuelDetails;
 }
 

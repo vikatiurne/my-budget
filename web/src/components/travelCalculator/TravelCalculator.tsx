@@ -56,6 +56,13 @@ export default function TravelCalculator() {
             onFormCurrencyChange={calc.setFormCurrency}
             formSplitType={calc.formSplitType}
             onFormSplitTypeChange={calc.setFormSplitType}
+            formQuantity={calc.formQuantity}
+            onFormQuantityChange={calc.setFormQuantity}
+            formIsDaily={calc.formIsDaily}
+            onFormIsDailyChange={calc.setFormIsDaily}
+            formDaysCount={calc.formDaysCount}
+            onFormDaysCountChange={calc.setFormDaysCount}
+            days={calc.days}
             editingId={calc.editingId}
             onSubmit={calc.handleAddExpense}
             onReset={calc.resetForm}
@@ -87,6 +94,7 @@ export default function TravelCalculator() {
         onOnlySelectedChange={calc.setOnlySelected}
         displayCurrency={calc.displayCurrency}
         rates={calc.rates}
+        days={calc.days}
         onEdit={calc.handleEdit}
         onDelete={calc.handleDelete}
       />

@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
+import { Badge } from "@/components/UI/badge";
 import { Button } from "@/components/UI/button";
 import { Input } from "@/components/UI/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/UI/tabs";
 import { CURRENCIES, CURRENCY_SYMBOLS, type Currency } from "./currency";
 import type { CategoryKey } from "./categories";
 import type { SplitType } from "./types";
+import { getEffectiveDaysCount } from "./helpers";
+import { ExpenseSettingsModal } from "./ExpenseSettingsModal";
 
 interface ExpenseFormProps {
   selectedCategory: CategoryKey;
@@ -20,6 +24,13 @@ interface ExpenseFormProps {
   onFormCurrencyChange: (value: Currency) => void;
   formSplitType: SplitType;
   onFormSplitTypeChange: (value: SplitType) => void;
+  formQuantity: number;
+  onFormQuantityChange: (value: number) => void;
+  formIsDaily: boolean;
+  onFormIsDailyChange: (value: boolean) => void;
+  formDaysCount: number;
+  onFormDaysCountChange: (value: number) => void;
+  days: number;
   editingId: string | null;
   onSubmit: () => void;
   onReset: () => void;
@@ -37,12 +48,36 @@ export function ExpenseForm({
   onFormCurrencyChange,
   formSplitType,
   onFormSplitTypeChange,
+  formQuantity,
+  onFormQuantityChange,
+  formIsDaily,
+  onFormIsDailyChange,
+  formDaysCount,
+  onFormDaysCountChange,
+  days,
   editingId,
   onSubmit,
   onReset,
   onOpenFuel,
 }: ExpenseFormProps) {
   const t = useTranslations("TravelCalculator");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const effectiveDaysCount = getEffectiveDaysCount(
+    formIsDaily,
+    formDaysCount,
+    days
+  );
+  const showSettingsBadge =
+    formQuantity > 1 || formIsDaily || effectiveDaysCount > 1;
+  const settingsBadge =
+    formQuantity > 1 && (formIsDaily || effectiveDaysCount > 1)
+      ? t("qtyDaysBadge", {
+          count: formQuantity,
+          days: effectiveDaysCount,
+        })
+      : formQuantity > 1
+        ? t("qtyBadge", { count: formQuantity })
+        : t("daysBadge", { days: effectiveDaysCount });
 
   return (
     <div className="mt-6 rounded-2xl border border-border bg-white p-5">
@@ -118,6 +153,7 @@ export function ExpenseForm({
             <ChevronDown className="pointer-events-none absolute right-2 h-4 w-4 text-muted-foreground" />
           </div>
         </div>
+      
         <Tabs
           value={formSplitType}
           onValueChange={(value) => onFormSplitTypeChange(value as SplitType)}
@@ -141,6 +177,22 @@ export function ExpenseForm({
             </TabsTrigger>
           </TabsList>
         </Tabs>
+        <div className="flex gap-2 items-center justify-end">
+          
+          {showSettingsBadge && (
+          <Badge className="h-11 rounded-xl bg-yellow-500 text-primary-foreground">
+            {settingsBadge}
+          </Badge>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setSettingsOpen(true)}
+          className="w-auto"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+        </Button>
+        </div>
         <Button onClick={onSubmit} className="w-full sm:w-auto">
           {editingId ? t("saveExpense") : t("addExpense")}
         </Button>
@@ -154,6 +206,21 @@ export function ExpenseForm({
           </Button>
         )}
       </div>
+
+      <ExpenseSettingsModal
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        quantity={formQuantity}
+        isDaily={formIsDaily}
+        daysCount={formDaysCount}
+        splitType={formSplitType}
+        days={days}
+        onApply={(quantity, isDaily, daysCount) => {
+          onFormQuantityChange(quantity);
+          onFormIsDailyChange(isDaily);
+          onFormDaysCountChange(daysCount);
+        }}
+      />
     </div>
   );
 }

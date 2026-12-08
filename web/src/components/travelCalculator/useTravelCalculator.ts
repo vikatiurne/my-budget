@@ -23,8 +23,10 @@ import {
   type Currency,
   type Rates,
 } from "./currency";
-import { EMPTY_CATEGORY_TOTALS, createId } from "./helpers";
+import { EMPTY_CATEGORY_TOTALS, createId, getExpenseTotal } from "./helpers";
 import {
+  BASE_AMOUNT_SCHEMA_VERSION,
+  CALCULATOR_SCHEMA_VERSION,
   loadCalculatorSnapshot,
   normalizeStoredExpenses,
   saveCalculatorSnapshot,
@@ -52,6 +54,9 @@ export function useTravelCalculator() {
   const [formAmount, setFormAmount] = useState("");
   const [formCurrency, setFormCurrency] = useState<Currency>("UAH");
   const [formSplitType, setFormSplitType] = useState<SplitType>("shared");
+  const [formQuantity, setFormQuantity] = useState(1);
+  const [formIsDaily, setFormIsDaily] = useState(false);
+  const [formDaysCount, setFormDaysCount] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const [fuelDistance, setFuelDistance] = useState("");
@@ -69,14 +74,14 @@ export function useTravelCalculator() {
     const totals: Record<CategoryKey, number> = { ...EMPTY_CATEGORY_TOTALS };
     for (const expense of expenses) {
       totals[expense.category] += convert(
-        expense.amount,
+        getExpenseTotal(expense, days),
         expense.currency,
         "UAH",
         rates
       );
     }
     return totals;
-  }, [expenses, rates]);
+  }, [expenses, days, rates]);
 
   const totalUAH = useMemo(
     () => Object.values(categoryTotalsUAH).reduce((sum, value) => sum + value, 0),
@@ -87,7 +92,12 @@ export function useTravelCalculator() {
     let shared = 0;
     let individual = 0;
     for (const expense of expenses) {
-      const valueUAH = convert(expense.amount, expense.currency, "UAH", rates);
+      const valueUAH = convert(
+        getExpenseTotal(expense, days),
+        expense.currency,
+        "UAH",
+        rates
+      );
       if (expense.splitType === "individual") {
         individual += valueUAH;
       } else {
@@ -95,7 +105,7 @@ export function useTravelCalculator() {
       }
     }
     return { shared, individual };
-  }, [expenses, rates]);
+  }, [expenses, days, rates]);
 
   const total = convert(totalUAH, "UAH", displayCurrency, rates);
   const sharedTotal = convert(
@@ -212,7 +222,18 @@ export function useTravelCalculator() {
         setOnlySelected(snapshot.onlySelected);
       }
       if (Array.isArray(snapshot.expenses)) {
-        setExpenses(normalizeStoredExpenses(snapshot.expenses));
+        const schemaVersion =
+          typeof snapshot.schemaVersion === "number"
+            ? snapshot.schemaVersion
+            : 0;
+        setExpenses(
+          normalizeStoredExpenses(snapshot.expenses, {
+            legacyTotals: schemaVersion < BASE_AMOUNT_SCHEMA_VERSION,
+            legacyDays:
+              typeof snapshot.days === "number" ? snapshot.days : 1,
+            legacyDaysCount: schemaVersion < CALCULATOR_SCHEMA_VERSION,
+          })
+        );
       }
       if (typeof snapshot.fuelDistance === "string") {
         setFuelDistance(snapshot.fuelDistance);
@@ -238,7 +259,29 @@ export function useTravelCalculator() {
 
   useEffect(() => {
     if (!hydrated) return;
+    const maxDays = Math.max(1, days);
+    setExpenses((prev) => {
+      let changed = false;
+      const next = prev.map((expense) => {
+        const rawDaysCount =
+          expense.isDaily
+            ? 1
+            : Number.isFinite(expense.daysCount) && expense.daysCount > 0
+              ? Math.round(expense.daysCount)
+              : 1;
+        const clampedDaysCount = Math.min(rawDaysCount, maxDays);
+        if (clampedDaysCount === expense.daysCount) return expense;
+        changed = true;
+        return { ...expense, daysCount: clampedDaysCount };
+      });
+      return changed ? next : prev;
+    });
+  }, [days, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     const snapshot: CalculatorSnapshot = {
+      schemaVersion: CALCULATOR_SCHEMA_VERSION,
       tripTitle,
       days,
       travelers,
@@ -330,6 +373,9 @@ export function useTravelCalculator() {
     setFormTitle("");
     setFormAmount("");
     setFormSplitType("shared");
+    setFormQuantity(1);
+    setFormIsDaily(false);
+    setFormDaysCount(1);
     setEditingId(null);
   }
 
@@ -370,6 +416,9 @@ export function useTravelCalculator() {
       amount: Number(fuel.cost.toFixed(2)),
       currency: "UAH" as Currency,
       splitType: "shared" as SplitType,
+      quantity: 1,
+      isDaily: false,
+      daysCount: 1,
       fuel: {
         distance: fuel.oneWay,
         mileage: fuel.mileage,
@@ -398,6 +447,16 @@ export function useTravelCalculator() {
       return;
     }
 
+    const quantity = Math.max(1, Math.round(formQuantity));
+    const baseAmount = Number(amount.toFixed(2));
+    const tripDays = Math.max(1, days);
+    const daysCount = formIsDaily
+      ? 1
+      : Math.min(
+          Math.max(1, Math.round(formDaysCount)),
+          tripDays
+        );
+
     if (editingId) {
       setExpenses((prev) =>
         prev.map((expense) =>
@@ -405,10 +464,13 @@ export function useTravelCalculator() {
             ? {
                 ...expense,
                 title: formTitle.trim(),
-                amount,
+                amount: baseAmount,
                 currency: formCurrency,
                 category: selectedCategory,
                 splitType: formSplitType,
+                quantity,
+                isDaily: formIsDaily,
+                daysCount,
               }
             : expense
         )
@@ -420,9 +482,12 @@ export function useTravelCalculator() {
           id: createId(),
           title: formTitle.trim(),
           category: selectedCategory,
-          amount,
+          amount: baseAmount,
           currency: formCurrency,
           splitType: formSplitType,
+          quantity,
+          isDaily: formIsDaily,
+          daysCount,
         },
       ]);
     }
@@ -463,6 +528,16 @@ export function useTravelCalculator() {
     setFormAmount(String(expense.amount));
     setFormCurrency(expense.currency);
     setFormSplitType(expense.splitType ?? "shared");
+    setFormQuantity(expense.quantity ?? 1);
+    setFormIsDaily(Boolean(expense.isDaily));
+    setFormDaysCount(
+      expense.isDaily
+        ? 1
+        : Math.min(
+            Math.max(1, Math.round(expense.daysCount ?? 1)),
+            Math.max(1, days)
+          )
+    );
   }
 
   function handleDelete(id: string) {
@@ -491,7 +566,10 @@ export function useTravelCalculator() {
       `${t("expensesTitle")}:`,
       ...expenses.map(
         (expense) =>
-          `- ${expense.title} — ${formatMoney(expense.amount, expense.currency)} (${categoryLabel(expense.category)})`
+          `- ${expense.title} — ${formatMoney(
+            getExpenseTotal(expense, days),
+            expense.currency
+          )} (${categoryLabel(expense.category)})`
       ),
     ];
     return lines.join("\n");
@@ -527,6 +605,9 @@ export function useTravelCalculator() {
           title: expense.title,
           category: expense.category,
           amount: expense.amount,
+          quantity: expense.quantity,
+          is_daily: expense.isDaily,
+          days_count: expense.daysCount,
           currency: expense.currency,
           split_type: expense.splitType,
         })),
@@ -574,6 +655,12 @@ export function useTravelCalculator() {
     setFormCurrency,
     formSplitType,
     setFormSplitType,
+    formQuantity,
+    setFormQuantity,
+    formIsDaily,
+    setFormIsDaily,
+    formDaysCount,
+    setFormDaysCount,
     editingId,
     fuelDistance,
     setFuelDistance,
