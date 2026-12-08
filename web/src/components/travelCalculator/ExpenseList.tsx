@@ -1,11 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Pencil, User, X } from "lucide-react";
 import { Badge } from "@/components/UI/badge";
 import { cn } from "@/lib/utils";
-import { CATEGORY_MAP } from "./categories";
-import { convert, formatMoney, type Currency, type Rates } from "./currency";
+import { CATEGORIES, type CategoryKey } from "./categories";
+import { CategoryGroup } from "./CategoryGroup";
+import { type Currency, type Rates } from "./currency";
+import { groupExpensesByCategory } from "./helpers";
 import type { Expense } from "./types";
 
 interface ExpenseListProps {
@@ -14,6 +16,7 @@ interface ExpenseListProps {
   onOnlySelectedChange: (value: boolean) => void;
   displayCurrency: Currency;
   rates: Rates;
+  days: number;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
 }
@@ -24,10 +27,33 @@ export function ExpenseList({
   onOnlySelectedChange,
   displayCurrency,
   rates,
+  days,
   onEdit,
   onDelete,
 }: ExpenseListProps) {
   const t = useTranslations("TravelCalculator");
+  const [openCategories, setOpenCategories] = useState<CategoryKey[]>(() =>
+    CATEGORIES.map((category) => category.key)
+  );
+
+  const groups = useMemo(
+    () =>
+      groupExpensesByCategory(
+        visibleExpenses,
+        days,
+        displayCurrency,
+        rates
+      ),
+    [visibleExpenses, days, displayCurrency, rates]
+  );
+
+  const toggleCategory = (category: CategoryKey) => {
+    setOpenCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((item) => item !== category)
+        : [...prev, category]
+    );
+  };
 
   return (
     <section className="mt-10">
@@ -64,86 +90,29 @@ export function ExpenseList({
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl border border-border bg-white">
+      <div className="mt-4 space-y-3">
         {visibleExpenses.length === 0 ? (
-          <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-            {t("emptyList")}
-          </p>
+          <div className="rounded-2xl border border-border bg-white">
+            <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+              {t("emptyList")}
+            </p>
+          </div>
         ) : (
-          visibleExpenses.map((expense) => {
-            const category = CATEGORY_MAP[expense.category];
-            const Icon = category.icon;
-            const secondary =
-              expense.currency !== displayCurrency
-                ? convert(
-                    expense.amount,
-                    expense.currency,
-                    displayCurrency,
-                    rates
-                  )
-                : null;
-            return (
-              <>
-               {expense.splitType === "individual" && (
-                      <Badge variant="warning" className="shrink-0 m-1">
-                        <User className="h-3 w-3" />
-                        {t("individualBadge")}
-                      </Badge>
-                    )}
-              <div
-                key={expense.id}
-                className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-b-0"
-              >
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted"
-                  style={{ color: category.color }}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                
-                <div className="min-w-0 flex-1">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate font-semibold text-foreground">
-                      {expense.title}
-                    </p>
-                   
-                  </div>
-                  <Badge variant="muted" className="mt-1">
-                    {t(`categories.${expense.category}`)}
-                  </Badge>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-bold text-foreground">
-                    {formatMoney(expense.amount, expense.currency)}
-                  </p>
-                  {secondary !== null && (
-                    <p className="text-xs text-muted-foreground">
-                      ({formatMoney(secondary, displayCurrency)})
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={t("edit")}
-                    onClick={() => onEdit(expense)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t("delete")}
-                    onClick={() => onDelete(expense.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-              </>
-            );
-          })
+          groups.map((group) => (
+            <CategoryGroup
+              key={group.category.key}
+              category={group.category}
+              expenses={group.expenses}
+              total={group.total}
+              displayCurrency={displayCurrency}
+              rates={rates}
+              days={days}
+              open={openCategories.includes(group.category.key)}
+              onToggle={() => toggleCategory(group.category.key)}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))
         )}
       </div>
     </section>

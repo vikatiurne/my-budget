@@ -64,22 +64,28 @@ export function SummaryPanel({
           </span>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 divide-x divide-white/20">
+        <div className="mt-6 grid grid-cols-3 items-end divide-x divide-white/20">
           <div className="pr-4">
-            <p className="text-xs text-white/70">{t("perPerson")}</p>
-            <p className="mt-1 text-lg font-bold">
+            <p className="min-h-8 text-[11px] leading-4 text-white/70 sm:min-h-0 sm:text-xs">
+              {t("perPerson")}
+            </p>
+            <p className="mt-1 whitespace-nowrap text-base font-bold sm:text-lg">
               {formatMoney(perPerson, displayCurrency)}
             </p>
           </div>
           <div className="px-4">
-            <p className="text-xs text-white/70">{t("perDay")}</p>
-            <p className="mt-1 text-lg font-bold">
+            <p className="min-h-8 text-[11px] leading-4 text-white/70 sm:min-h-0 sm:text-xs">
+              {t("perDay")}
+            </p>
+            <p className="mt-1 whitespace-nowrap text-base font-bold sm:text-lg">
               {formatMoney(perDay, displayCurrency)}
             </p>
           </div>
           <div className="pl-4">
-            <p className="text-xs text-white/70">{t("perPersonPerDay")}</p>
-            <p className="mt-1 text-lg font-bold">
+            <p className="min-h-8 text-[11px] leading-4 text-white/70 sm:min-h-0 sm:text-xs">
+              {t("perPersonPerDay")}
+            </p>
+            <p className="mt-1 whitespace-nowrap text-base font-bold sm:text-lg">
               {formatMoney(perPersonPerDay, displayCurrency)}
             </p>
           </div>

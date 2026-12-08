@@ -5,6 +5,9 @@ export interface ITravelExpense {
   title: string;
   category: string;
   amount: number;
+  quantity?: number;
+  is_daily?: boolean;
+  days_count?: number;
   currency: string;
   split_type?: string;
 }
@@ -44,6 +47,9 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
       title: { type: String },
       category: { type: String },
       amount: { type: Number },
+      quantity: { type: Number },
+      is_daily: { type: Boolean },
+      days_count: { type: Number },
       currency: { type: String },
       split_type: { type: String },
     },

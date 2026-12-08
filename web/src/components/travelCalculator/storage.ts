@@ -3,8 +3,11 @@ import type { Currency } from "./currency";
 import type { Expense } from "./types";
 
 export const CALCULATOR_STORAGE_KEY = "my-budget:travel-calculator";
+export const CALCULATOR_SCHEMA_VERSION = 3;
+export const BASE_AMOUNT_SCHEMA_VERSION = 2;
 
 export interface CalculatorSnapshot {
+  schemaVersion?: number;
   tripTitle: string;
   days: number;
   travelers: number;
@@ -33,12 +36,45 @@ function isStoredExpense(value: unknown): value is Expense {
   );
 }
 
-export function normalizeStoredExpenses(value: unknown): Expense[] {
+interface NormalizeStoredExpensesOptions {
+  legacyTotals?: boolean;
+  legacyDays?: number;
+  legacyDaysCount?: boolean;
+}
+
+export function normalizeStoredExpenses(
+  value: unknown,
+  options: NormalizeStoredExpensesOptions = {}
+): Expense[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isStoredExpense).map((expense) => ({
-    ...expense,
-    splitType: expense.splitType === "individual" ? "individual" : "shared",
-  }));
+  return value.filter(isStoredExpense).map((expense) => {
+    const quantity =
+      typeof expense.quantity === "number" && expense.quantity > 0
+        ? Math.round(expense.quantity)
+        : 1;
+    const isDaily = Boolean(expense.isDaily);
+    const daysCount = options.legacyDaysCount
+      ? isDaily
+        ? Math.max(1, options.legacyDays ?? 1)
+        : 1
+      : typeof expense.daysCount === "number" && expense.daysCount > 0
+        ? Math.round(expense.daysCount)
+        : 1;
+    const multiplier = quantity * (isDaily ? daysCount : 1);
+    const amount =
+      options.legacyTotals && multiplier > 1
+        ? Number((expense.amount / multiplier).toFixed(2))
+        : expense.amount;
+    return {
+      ...expense,
+      amount,
+      splitType:
+        expense.splitType === "individual" ? "individual" : "shared",
+      quantity,
+      isDaily,
+      daysCount,
+    };
+  });
 }
 
 export function loadCalculatorSnapshot(): Partial<CalculatorSnapshot> | null {

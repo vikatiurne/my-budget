@@ -148,6 +148,9 @@ export interface ITravelExpense {
   title: string;
   category: string;
   amount: number;
+  quantity: number;
+  is_daily: boolean;
+  days_count: number;
   currency: string;
   split_type: "shared" | "individual";
 }
