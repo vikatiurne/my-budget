@@ -1,33 +1,37 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { toast } from "sonner";
 import { createExpense, deleteExpense, getDashboard, getExpenses } from "@/utils/api";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useBudgetQuery } from "@/hooks/useBudgetQuery";
+import { useIncomes } from "@/lib/hooks/useIncomes";
+import {
+  getCategoryByLabel,
+  getIncomeCategoryByLabel,
+} from "@/lib/categories";
 import { currentMonthYear } from "@/utils/currentMonthYear";
 import { getDaysLeftInMonth } from "@/utils/date";
 import type { BudgetData, CategoryImpact, DailyChartPoint, Transaction } from "@/lib/types";
-import type { IExpense } from "@/types/types";
+import type { IExpense, IncomeRecord } from "@/types/types";
 
-const CATEGORY_ICONS: Record<string, string> = {
-  "Продукти": "🛒",
-  "Кафе та кава": "☕",
-  "Транспорт": "🚕",
-  "Дім та побут": "🏠",
-  "Дозвілля": "🎟",
-};
-
-function parseCategory(title: string): { category: string; categoryIcon: string; name: string } {
+function parseCategory(title: string): {
+  category: string;
+  categoryId: string;
+  categoryIcon: string;
+  name: string;
+} {
   const match = title.match(/^([^(]+?)(?:\s*\((.+)\))?$/);
   const rawCategory = match?.[1]?.trim() ?? title;
   const note = match?.[2]?.trim();
-  const category = CATEGORY_ICONS[rawCategory] ? rawCategory : "Інше";
+  const known = getCategoryByLabel(rawCategory);
   return {
-    category,
-    categoryIcon: CATEGORY_ICONS[category] ?? "💸",
+    category: known?.label ?? "Інше",
+    categoryId: known?.id ?? "other",
+    categoryIcon: known?.icon ?? "MoreHorizontal",
     name: note || rawCategory,
   };
 }
@@ -36,11 +40,28 @@ function mapExpense(expense: IExpense & { createdAt?: string }): Transaction {
   const parsed = parseCategory(expense.title);
   return {
     id: expense._id,
+    type: "expense",
     title: parsed.name,
     category: parsed.category,
+    categoryId: parsed.categoryId,
     categoryIcon: parsed.categoryIcon,
     amount: expense.price,
     date: expense.createdAt ?? new Date().toISOString(),
+  };
+}
+
+function mapIncome(income: IncomeRecord): Transaction {
+  const known = getIncomeCategoryByLabel(income.source);
+  return {
+    id: income._id,
+    type: "income",
+    title: income.note || income.title,
+    category: known?.label ?? "Інше",
+    categoryId: known?.id ?? "other_income",
+    categoryIcon: known?.icon ?? "MoreHorizontal",
+    amount: income.amount ?? income.price,
+    date: income.date || income.createdAt || new Date().toISOString(),
+    note: income.note,
   };
 }
 
@@ -66,7 +87,7 @@ function buildChartData(expenses: Array<IExpense & { createdAt?: string }>, dail
       return k === key ? sum + e.price : sum;
     }, 0);
     days.push({
-      day: i === 0 ? "Сьог." : String(d.getDate()).padStart(2, "0"),
+      day: i === 0 ? "today" : String(d.getDate()).padStart(2, "0"),
       amount,
       isOverLimit: dailyLimit > 0 ? amount > dailyLimit : false,
     });
@@ -95,6 +116,12 @@ export function useBudgetData() {
   });
 
   const expensesData = expensesQuery.data?.items as Array<IExpense & { createdAt?: string }> | undefined;
+  const month = `${year}-${mounth.padStart(2, "0")}`;
+  const incomesQuery = useIncomes(month);
+  const incomeRecords = useMemo(
+    () => incomesQuery.data ?? [],
+    [incomesQuery.data]
+  );
   const daysLeft = getDaysLeftInMonth();
 
   const budget = useMemo<BudgetData | null>(() => {
@@ -103,21 +130,37 @@ export function useBudgetData() {
     if (!dashboard || !budgetRecord) return null;
 
     const expenses = expensesData ?? [];
-    const monthlyIncome = dashboard.monthlyIncome ?? dashboard.incomeTotal;
+    const incomeRecordsTotal =
+      dashboard.incomeRecordsTotal ??
+      dashboard.incomeTotal ??
+      incomeRecords.reduce((sum, item) => sum + (item.amount ?? item.price), 0);
+    const totalIncome =
+      dashboard.totalIncome ??
+      dashboard.monthlyIncome ??
+      dashboard.incomeTotal ??
+      incomeRecordsTotal;
+    const monthlyIncome = totalIncome;
     const currentExpenses = dashboard.expenseTotal;
     const fixedExpenses = dashboard.fixedExpenses ?? 0;
     const savingsGoal = dashboard.savingsGoal ?? 0;
     const travelGoal = dashboard.travelGoal ?? 0;
     const freePool = Math.max(
       0,
-      monthlyIncome - fixedExpenses - savingsGoal - travelGoal - currentExpenses
+      dashboard.freePool ??
+        totalIncome - fixedExpenses - savingsGoal - travelGoal - currentExpenses
     );
     const dailyLimit = daysLeft > 0 ? Math.floor(freePool / daysLeft) : 0;
     const transactions = expenses.map(mapExpense);
+    const incomeTransactions = incomeRecords.map(mapIncome);
+    const operations = [...transactions, ...incomeTransactions].sort(
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+    );
     const chartData = buildChartData(expenses, dailyLimit);
 
     return {
       monthlyIncome,
+      totalIncome,
+      incomeRecordsTotal,
       fixedExpenses,
       savingsGoal,
       travelGoal,
@@ -125,10 +168,19 @@ export function useBudgetData() {
       freePool,
       daysLeft,
       dailyLimit,
+      month,
       transactions,
+      operations,
       chartData,
     };
-  }, [dashboardQuery.data, budgetQuery.data, expensesData, daysLeft]);
+  }, [
+    dashboardQuery.data,
+    budgetQuery.data,
+    expensesData,
+    incomeRecords,
+    daysLeft,
+    month,
+  ]);
 
   const categoryImpact = useMemo<CategoryImpact[]>(() => {
     const items = budget?.transactions ?? [];
@@ -139,6 +191,7 @@ export function useBudgetData() {
       } else {
         acc.set(t.category, {
           category: t.category,
+          categoryId: t.categoryId,
           categoryIcon: t.categoryIcon,
           amount: t.amount,
           percent: 0,
@@ -160,7 +213,12 @@ export function useBudgetData() {
   }, [budget?.transactions, daysLeft]);
 
   const refetch = async () => {
-    await Promise.all([dashboardQuery.refetch(), budgetQuery.refetch(), expensesQuery.refetch()]);
+    await Promise.all([
+      dashboardQuery.refetch(),
+      budgetQuery.refetch(),
+      expensesQuery.refetch(),
+      incomesQuery.refetch(),
+    ]);
   };
 
   return {
@@ -168,9 +226,14 @@ export function useBudgetData() {
     budgetId,
     hasBudget: dashboardQuery.data?.hasBudget ?? false,
     transactions: budget?.transactions ?? [],
+    operations: budget?.operations ?? [],
     chartData: budget?.chartData ?? [],
     categoryImpact,
-    isLoading: dashboardQuery.isLoading || budgetQuery.isLoading || (Boolean(budgetId) && expensesQuery.isLoading),
+    isLoading:
+      dashboardQuery.isLoading ||
+      budgetQuery.isLoading ||
+      (Boolean(budgetId) && expensesQuery.isLoading) ||
+      (Boolean(budgetId) && incomesQuery.isLoading),
     isError: dashboardQuery.isError || budgetQuery.isError || expensesQuery.isError,
     error: dashboardQuery.error ?? budgetQuery.error ?? expensesQuery.error,
     refetch,
@@ -186,6 +249,8 @@ export type CreateTransactionPayload = {
 
 export function useCreateTransaction(budgetId: string) {
   const queryClient = useQueryClient();
+  const t = useTranslations("Dashboard.toasts");
+
   return useMutation({
     mutationFn: (payload: CreateTransactionPayload) =>
       createExpense({
@@ -200,17 +265,21 @@ export function useCreateTransaction(budgetId: string) {
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: ["budget"] }),
       ]);
-      toast.success("Витрату додано");
+      toast.success(t("expenseAdded"));
     },
     onError: (error: unknown) => {
       const message = error instanceof AxiosError ? error.response?.data?.message : undefined;
-      toast.error(typeof message === "string" ? message : "Не вдалося додати витрату");
+      toast.error(
+        typeof message === "string" ? message : t("expenseAddError")
+      );
     },
   });
 }
 
 export function useDeleteTransaction(budgetId: string) {
   const queryClient = useQueryClient();
+  const t = useTranslations("Dashboard.toasts");
+
   return useMutation({
     mutationFn: (id: string) => deleteExpense(id),
     onSuccess: async () => {
@@ -219,11 +288,13 @@ export function useDeleteTransaction(budgetId: string) {
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: ["budget"] }),
       ]);
-      toast.success("Витрату видалено");
+      toast.success(t("expenseDeleted"));
     },
     onError: (error: unknown) => {
       const message = error instanceof AxiosError ? error.response?.data?.message : undefined;
-      toast.error(typeof message === "string" ? message : "Не вдалося видалити витрату");
+      toast.error(
+        typeof message === "string" ? message : t("expenseDeleteError")
+      );
     },
   });
 }

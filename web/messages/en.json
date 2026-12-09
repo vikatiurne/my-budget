@@ -41,14 +41,46 @@
       "other": "Connectivity, souvenirs, contingency"
     },
     "tips": {
-      "hotels": ["Night stay", "Extra bed", "Resort fee"],
-      "transport": ["Tickets", "Fuel", "Transfer"],
-      "insurance": ["Health", "Green Card", "Visa"],
-      "roadTax": ["Toll road", "Bridge", "Eco fee"],
-      "landmarks": ["Museum", "Tour", "Entrance ticket"],
-      "food": ["Cafe", "Restaurant", "Groceries"],
-      "activities": ["Ski pass", "Activity", "Equipment rental"],
-      "other": ["Roaming / eSIM", "Souvenirs & gifts", "Small expenses reserve"]
+      "hotels": [
+        "Night stay",
+        "Extra bed",
+        "Resort fee"
+      ],
+      "transport": [
+        "Tickets",
+        "Fuel",
+        "Transfer"
+      ],
+      "insurance": [
+        "Health",
+        "Green Card",
+        "Visa"
+      ],
+      "roadTax": [
+        "Toll road",
+        "Bridge",
+        "Eco fee"
+      ],
+      "landmarks": [
+        "Museum",
+        "Tour",
+        "Entrance ticket"
+      ],
+      "food": [
+        "Cafe",
+        "Restaurant",
+        "Groceries"
+      ],
+      "activities": [
+        "Ski pass",
+        "Activity",
+        "Equipment rental"
+      ],
+      "other": [
+        "Roaming / eSIM",
+        "Souvenirs & gifts",
+        "Small expenses reserve"
+      ]
     },
     "addToCategory": "Adding to category:",
     "quickTips": "Quick tips",
@@ -525,5 +557,174 @@
     "deleteBudgetError": "Couldn't delete this budget. Please try again.",
     "logoutConfirmTitle": "Log out?",
     "logoutConfirmText": "You will need to sign in again to access your budget and trips."
+  },
+  "Dashboard": {
+    "header": {
+      "title": "Budget for {month} {year}",
+      "summary": "Income {income} • Fixed {fixed} • Savings {savings} • Travel goal {travel}",
+      "showData": "Show data",
+      "showEmpty": "Show empty state"
+    },
+    "empty": {
+      "title": "Budget is not set up yet",
+      "description": "Choose a ready-made starting scenario so we can calculate your safe daily limit and open the spending dashboard.",
+      "scenarios": {
+        "classic": {
+          "badge": "CLASSIC",
+          "title": "50/30/20 rule",
+          "description": "50% fixed expenses, 30% everyday spending, 20% savings."
+        },
+        "previous": {
+          "badge": "QUICK START",
+          "title": "Copy last month",
+          "description": "Transfer the structure of income, reserves, and limits from November."
+        },
+        "scratch": {
+          "badge": "CUSTOM",
+          "title": "From scratch",
+          "description": "Create a clean plan and set your own categories and goals."
+        }
+      }
+    },
+    "error": {
+      "title": "Could not load the dashboard",
+      "description": "Something went wrong while loading the data. Check your connection and try again.",
+      "retry": "Try again"
+    },
+    "dailyLimit": {
+      "badge": "SAFE DAILY LIMIT",
+      "daysLeft": "{count, plural, one {# day} other {# days}} left",
+      "perDay": "/day",
+      "freePool": "Free pool until the end of the month:",
+      "incomeBoost": "Thanks to +{income} income, the limit increased by +{perDay}/day",
+      "totalIncome": "Total income",
+      "obligatoryAndGoals": "Fixed + goal",
+      "currentExpenses": "Current expenses",
+      "operationType": "Transaction type",
+      "expense": "– Expense",
+      "income": "+ Income",
+      "amountLabel": "Amount, ₴",
+      "noteLabel": "Note",
+      "notePlaceholder": "For example: lunch, bonus...",
+      "expenseCategory": "Category",
+      "incomeCategory": "Income source",
+      "saving": "Saving...",
+      "addIncome": "+ Add income",
+      "addExpense": "Add"
+    },
+    "picker": {
+      "empty": "Not selected",
+      "title": "Choose a category for this entry:",
+      "search": "Filter...",
+      "collapse": "Collapse",
+      "notFound": "Nothing found",
+      "mobileTitle": "Choose a category",
+      "mobileSearch": "Search...",
+      "close": "Close"
+    },
+    "analytics": {
+      "rhythmTitle": "Daily rhythm",
+      "rhythmSubtitle": "Dashed line — safe daily limit ({amount})",
+      "cascadeTitle": "Balance cascade",
+      "cascadeSubtitle": "Step-by-step path from income to the safe daily limit",
+      "categoriesTitle": "Category impact",
+      "categoriesSubtitle": "Category tiles with share and daily limit impact + transaction filter below",
+      "tabRhythm": "Daily rhythm",
+      "tabCascade": "Balance cascade",
+      "tabCategories": "Category impact"
+    },
+    "balance": {
+      "monthlyIncome": "Monthly income",
+      "fixedExpenses": "Fixed expenses",
+      "savings": "Savings",
+      "travelGoal": "Travel goal",
+      "currentExpenses": "Current expenses",
+      "freePool": "Free pool / Daily budget",
+      "formula": "Formula:",
+      "formulaValue": "Free pool ÷ {count, plural, one {# day} other {# days}}",
+      "dailyLimit": "{freePool} ÷ {days} = {dailyLimit}/day"
+    },
+    "categoryImpact": {
+      "hint": "Click a category to filter the expense list below",
+      "reset": "reset",
+      "all": "All categories",
+      "perDay": "~{amount}/day toward the limit",
+      "summary": "Income: {income} · Fixed: {fixed} · Savings: {savings} · Travel goal: {travel}",
+      "live": "Live recalculation"
+    },
+    "rhythm": {
+      "today": "Today",
+      "todayShort": "Today",
+      "day": "Day {day}",
+      "inLimit": "Within limit",
+      "overLimit": "Over limit",
+      "average": "Average over 14 days:",
+      "inNorm": "{inLimit} of {total} days within norm"
+    },
+    "operations": {
+      "title": "Transactions and income for {month}",
+      "records": "Records: {count}",
+      "searchPlaceholder": "Search by name...",
+      "filterAria": "Category filter",
+      "allCategories": "All categories",
+      "tabAll": "All transactions",
+      "tabExpense": "Expenses",
+      "tabIncome": "Income",
+      "emptyExpense": "No expenses for this period",
+      "emptyIncome": "No income for this period",
+      "emptyAll": "No transactions for this period",
+      "deleteIncome": "Delete income",
+      "deleteExpense": "Delete expense",
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "toasts": {
+      "expenseAdded": "Expense added",
+      "expenseAddError": "Could not add the expense",
+      "expenseDeleted": "Expense deleted",
+      "expenseDeleteError": "Could not delete the expense",
+      "incomeAdded": "Income added",
+      "incomeAddError": "Could not add the income",
+      "incomeDeleted": "Income deleted",
+      "incomeDeleteError": "Could not delete the income"
+    },
+    "categories": {
+      "groceries": "Groceries",
+      "restaurants": "Restaurants",
+      "communication": "Communication",
+      "education": "Education",
+      "housing": "Housing",
+      "kids": "Kids",
+      "clothing": "Clothing",
+      "car": "Car",
+      "transport": "Transport",
+      "beauty": "Beauty",
+      "sport": "Sport",
+      "alcohol": "Alcohol",
+      "tobacco": "Tobacco",
+      "health": "Health",
+      "medicine": "Medicine",
+      "pets": "Pets",
+      "repair": "Repairs",
+      "goods": "Goods",
+      "entertainment": "Entertainment",
+      "gifts": "Gifts",
+      "travel": "Travel",
+      "furniture": "Furniture",
+      "charity": "Charity",
+      "savings": "Savings",
+      "other": "Other",
+      "salary": "Salary",
+      "freelance": "Freelance",
+      "bonus": "Bonus / Award",
+      "gift": "Gift",
+      "investments": "Investments",
+      "dividends": "Dividends",
+      "rental": "Rent",
+      "business": "Business",
+      "cashback": "Cashback",
+      "refund": "Refund",
+      "other_income": "Other"
+    }
   }
 }

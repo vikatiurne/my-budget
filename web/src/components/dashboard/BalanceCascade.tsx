@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { formatCurrency } from "@/lib/format";
 import type { BudgetData } from "@/lib/types";
 import { Progress } from "@/components/UI/progress";
@@ -8,11 +11,12 @@ interface BalanceCascadeProps {
 }
 
 export function BalanceCascade({ data }: BalanceCascadeProps) {
+  const t = useTranslations("Dashboard.balance");
   const max = data.monthlyIncome || 1;
 
   const rows = [
     {
-      label: "Місячний дохід",
+      label: t("monthlyIncome"),
       amount: data.monthlyIncome,
       value: 100,
       color: "bg-primary",
@@ -20,7 +24,7 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       prefix: "",
     },
     {
-      label: "Обов'язкові витрати",
+      label: t("fixedExpenses"),
       amount: data.fixedExpenses,
       value: (data.fixedExpenses / max) * 100,
       color: "bg-[#C9C2B6]",
@@ -28,7 +32,7 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       prefix: "-",
     },
     {
-      label: "Накопичення",
+      label: t("savings"),
       amount: data.savingsGoal,
       value: (data.savingsGoal / max) * 100,
       color: "bg-[#6F927F]",
@@ -36,7 +40,7 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       prefix: "-",
     },
     {
-      label: "Ціль подорожі",
+      label: t("travelGoal"),
       amount: data.travelGoal,
       value: (data.travelGoal / max) * 100,
       color: "bg-[#F5C542]",
@@ -44,7 +48,7 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       prefix: "-",
     },
     {
-      label: "Поточні витрати",
+      label: t("currentExpenses"),
       amount: data.currentExpenses,
       value: Math.max((data.currentExpenses / max) * 100, 2),
       color: "bg-accent",
@@ -52,7 +56,7 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       prefix: "-",
     },
     {
-      label: "Вільний пул / Денний бюджет",
+      label: t("freePool"),
       amount: data.freePool,
       value: (data.freePool / max) * 100,
       color: "bg-primary",
@@ -82,10 +86,17 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
 
       <div className="flex flex-col gap-2 pt-1 text-sm sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground">
-          Формула: <span className="text-foreground/80">Вільний пул ÷ {data.daysLeft} дні</span>
+          {t("formula")}{" "}
+          <span className="text-foreground/80">
+            {t("formulaValue", { count: data.daysLeft })}
+          </span>
         </p>
         <p className="font-semibold text-foreground">
-          {formatCurrency(data.freePool)} ÷ {data.daysLeft} = {formatCurrency(data.dailyLimit)}/день
+          {t("dailyLimit", {
+            freePool: formatCurrency(data.freePool),
+            days: data.daysLeft,
+            dailyLimit: formatCurrency(data.dailyLimit),
+          })}
         </p>
       </div>
     </div>
