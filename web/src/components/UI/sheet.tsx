@@ -97,12 +97,16 @@ const sideClasses: Record<SheetSide, string> = {
 
 interface SheetContentProps extends React.ComponentProps<"div"> {
   side?: SheetSide;
+  closeLabel?: string;
+  overlayLabel?: string;
 }
 
 function SheetContent({
   side = "right",
   className,
   children,
+  closeLabel = "Close",
+  overlayLabel = "Close menu",
   ...props
 }: SheetContentProps) {
   const { open, onOpenChange } = useSheet();
@@ -112,7 +116,7 @@ function SheetContent({
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        aria-label="Close menu"
+        aria-label={overlayLabel}
         className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
         onClick={() => onOpenChange(false)}
       />
@@ -129,7 +133,7 @@ function SheetContent({
       >
         <button
           type="button"
-          aria-label="Close"
+          aria-label={closeLabel}
           onClick={() => onOpenChange(false)}
           className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
         >

@@ -1,10 +1,13 @@
 export interface Transaction {
   id: string;
+  type: "expense" | "income";
   title: string;
   category: string;
+  categoryId?: string;
   categoryIcon: string;
   amount: number;
   date: string;
+  note?: string;
 }
 
 export interface DailyChartPoint {
@@ -15,6 +18,8 @@ export interface DailyChartPoint {
 
 export interface BudgetData {
   monthlyIncome: number;
+  totalIncome: number;
+  incomeRecordsTotal: number;
   fixedExpenses: number;
   savingsGoal: number;
   travelGoal: number;
@@ -22,12 +27,15 @@ export interface BudgetData {
   freePool: number;
   daysLeft: number;
   dailyLimit: number;
+  month: string;
   transactions: Transaction[];
+  operations: Transaction[];
   chartData: DailyChartPoint[];
 }
 
 export interface CategoryImpact {
   category: string;
+  categoryId?: string;
   categoryIcon: string;
   amount: number;
   percent: number;

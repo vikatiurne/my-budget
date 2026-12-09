@@ -6,7 +6,7 @@ import { HomeEmptyState } from "@/components/home/HomeEmptyState";
 import { DashboardHeader } from "./Header";
 import { DailyLimitCard } from "./DailyLimitCard";
 import { AnalyticsTabs } from "./AnalyticsTabs";
-import { ExpensesList } from "./ExpensesList";
+import { OperationsList } from "./OperationsList";
 import { EmptyState } from "./EmptyState";
 import { DashboardSkeleton } from "./DashboardSkeleton";
 import { ErrorState } from "./ErrorState";
@@ -19,6 +19,7 @@ export function BudgetDashboard() {
     budgetId,
     hasBudget,
     transactions,
+    operations,
     chartData,
     categoryImpact,
     isLoading,
@@ -44,7 +45,7 @@ export function BudgetDashboard() {
     return <HomeEmptyState />;
   }
 
-  const data = { ...budget, transactions, chartData };
+  const data = { ...budget, transactions, operations, chartData };
 
   return (
     <main className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8">
@@ -53,6 +54,7 @@ export function BudgetDashboard() {
         fixedExpenses={data.fixedExpenses}
         savingsGoal={data.savingsGoal}
         travelGoal={data.travelGoal}
+        month={data.month}
         showEmpty={showEmpty}
         onToggleEmpty={setShowEmpty}
       />
@@ -67,6 +69,13 @@ export function BudgetDashboard() {
               freePool={data.freePool}
               daysLeft={data.daysLeft}
               budgetId={budgetId}
+              month={data.month}
+              totalIncome={data.totalIncome}
+              incomeRecordsTotal={data.incomeRecordsTotal}
+              fixedExpenses={data.fixedExpenses}
+              savingsGoal={data.savingsGoal}
+              travelGoal={data.travelGoal}
+              currentExpenses={data.currentExpenses}
             />
 
             <AnalyticsTabs
@@ -76,9 +85,10 @@ export function BudgetDashboard() {
               onCategorySelect={setSelectedCategory}
             />
 
-            <ExpensesList
-              transactions={transactions}
+            <OperationsList
+              operations={operations}
               budgetId={budgetId}
+              month={data.month}
               selectedCategory={selectedCategory}
               onCategoryChange={setSelectedCategory}
             />

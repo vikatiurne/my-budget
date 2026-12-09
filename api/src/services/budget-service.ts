@@ -16,11 +16,14 @@ export interface MonthlyDashboardSummary {
   hasBudget: boolean;
   currentBalance: number | null;
   incomeTotal: number;
+  incomeRecordsTotal: number;
+  totalIncome: number;
   monthlyIncome: number;
   fixedExpenses: number;
   savingsGoal: number;
   travelGoal: number;
   expenseTotal: number;
+  freePool: number;
   recentTransactions: DashboardTransaction[];
 }
 
@@ -99,11 +102,14 @@ class BudgetService {
         hasBudget: false,
         currentBalance: null,
         incomeTotal: 0,
+        incomeRecordsTotal: 0,
+        totalIncome: 0,
         monthlyIncome: 0,
         fixedExpenses: 0,
         savingsGoal: 0,
         travelGoal: 0,
         expenseTotal: 0,
+        freePool: 0,
         recentTransactions: [],
       };
     }
@@ -149,28 +155,41 @@ class BudgetService {
       .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
       .slice(0, 5);
 
-    const incomeTotal = incomeTotals[0]?.total ?? 0;
-    const monthlyIncome =
+    const incomeRecordsTotal = incomeTotals[0]?.total ?? 0;
+    const plannedIncome =
       budget.income && budget.income > 0
         ? budget.income
         : budget.monthly_income && budget.monthly_income > 0
           ? budget.monthly_income
-          : incomeTotal;
+          : 0;
+    const totalIncome = plannedIncome + incomeRecordsTotal;
+    const monthlyIncome = totalIncome > 0 ? totalIncome : incomeRecordsTotal;
     const obligatoryTotal = (budget.obligatory_expenses ?? []).reduce(
       (sum, item) => sum + item.amount,
       0
+    );
+    const fixedExpenses =
+      obligatoryTotal > 0 ? obligatoryTotal : budget.fixed_expenses ?? 0;
+    const savingsGoal = budget.savings_goal ?? 0;
+    const travelGoal = budget.travel_goal ?? 0;
+    const expenseTotal = expenseTotals[0]?.total ?? 0;
+    const freePool = Math.max(
+      0,
+      totalIncome - fixedExpenses - savingsGoal - travelGoal - expenseTotal
     );
 
     return {
       hasBudget: true,
       currentBalance: budget.budget,
-      incomeTotal,
+      incomeTotal: incomeRecordsTotal,
+      incomeRecordsTotal,
+      totalIncome,
       monthlyIncome,
-      fixedExpenses:
-        obligatoryTotal > 0 ? obligatoryTotal : budget.fixed_expenses ?? 0,
-      savingsGoal: budget.savings_goal ?? 0,
-      travelGoal: budget.travel_goal ?? 0,
-      expenseTotal: expenseTotals[0]?.total ?? 0,
+      fixedExpenses,
+      savingsGoal,
+      travelGoal,
+      expenseTotal,
+      freePool,
       recentTransactions,
     };
   };

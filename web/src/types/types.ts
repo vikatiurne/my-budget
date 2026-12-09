@@ -18,6 +18,34 @@ export interface Income {
   budget_id: string;
   title: string;
   price: number;
+  user_id?: string;
+  source?: string;
+  note?: string;
+  month?: string;
+  date?: string | Date;
+  createdAt?: string;
+}
+
+export interface IncomeRecord {
+  _id: string;
+  budget_id: string;
+  title: string;
+  price: number;
+  amount?: number;
+  source?: string;
+  note?: string;
+  month?: string;
+  date?: string;
+  createdAt?: string;
+}
+
+export interface CreateIncomePayload {
+  amount: number;
+  source: string;
+  note?: string;
+  month: string;
+  date?: string;
+  budget_id?: string;
 }
 export interface IObligatoryExpense {
   name: string;
@@ -64,11 +92,14 @@ export interface IMonthlyDashboardSummary {
   hasBudget: boolean;
   currentBalance: number | null;
   incomeTotal: number;
+  incomeRecordsTotal?: number;
+  totalIncome?: number;
   monthlyIncome: number;
   fixedExpenses: number;
   savingsGoal: number;
   travelGoal: number;
   expenseTotal: number;
+  freePool?: number;
   recentTransactions: IDashboardTransaction[];
 }
 

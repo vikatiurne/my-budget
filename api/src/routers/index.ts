@@ -15,5 +15,6 @@ router.use("/budget", budgetRouter);
 router.use("/expense", expenseRouter);
 router.use("/calculation", travelCostRouter);
 router.use("/income", incomeRouter);
+router.use("/incomes", incomeRouter);
 
 export default router;

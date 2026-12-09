@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import type { BudgetData, CategoryImpact as CategoryImpactItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
@@ -30,21 +31,23 @@ export function AnalyticsTabs({
   selectedCategory,
   onCategorySelect,
 }: AnalyticsTabsProps) {
+  const t = useTranslations("Dashboard.analytics");
   const [tab, setTab] = useState("rhythm");
 
   const meta = {
     rhythm: {
-      title: "Ритм по днях",
-      subtitle: `Пунктирна лінія — безпечний денний ліміт (${formatCurrency(data.dailyLimit)})`,
+      title: t("rhythmTitle"),
+      subtitle: t("rhythmSubtitle", {
+        amount: formatCurrency(data.dailyLimit),
+      }),
     },
     cascade: {
-      title: "Каскад балансу",
-      subtitle: "Покроковий шлях від доходу до безпечного денного ліміту",
+      title: t("cascadeTitle"),
+      subtitle: t("cascadeSubtitle"),
     },
     categories: {
-      title: "Вплив категорій",
-      subtitle:
-        "Плитки категорій з часткою та щоденним впливом на ліміт + фільтр операцій нижче",
+      title: t("categoriesTitle"),
+      subtitle: t("categoriesSubtitle"),
     },
   } as const;
 
@@ -64,19 +67,19 @@ export function AnalyticsTabs({
                 value="rhythm"
                 className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm! data-[state=active]:shadow-none"
               >
-                Ритм по днях
+                {t("tabRhythm")}
               </TabsTrigger>
               <TabsTrigger
                 value="cascade"
                 className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm!"
               >
-                Каскад балансу
+                {t("tabCascade")}
               </TabsTrigger>
               <TabsTrigger
                 value="categories"
                 className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm!"
               >
-                Вплив категорій
+                {t("tabCategories")}
               </TabsTrigger>
             </TabsList>
           </Tabs>

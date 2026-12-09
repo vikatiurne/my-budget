@@ -7,6 +7,8 @@ import {
   ICalculationInfo,
   IBudgetUpdate,
   Income,
+  IncomeRecord,
+  CreateIncomePayload,
   IMonthlyDashboardSummary,
   ISaveTravelPayload,
 } from "@/types/types";
@@ -111,6 +113,27 @@ export const updateIncome = async (incomedata: Income): Promise<Income[]> => {
     `/income/updateIncome/${incomedata._id}`,
     { incomedata }
   );
+  return res.data;
+};
+
+export const getIncomesByMonth = async (
+  month: string
+): Promise<IncomeRecord[]> => {
+  const res = await api.get("/incomes", { params: { month } });
+  return res.data;
+};
+
+export const createIncomeRecord = async (
+  data: CreateIncomePayload
+): Promise<IncomeRecord[]> => {
+  const res = await api.post("/incomes", data);
+  return res.data;
+};
+
+export const deleteIncomeRecord = async (
+  id: string
+): Promise<{ id: string; budgetId: string }> => {
+  const res = await api.delete(`/incomes/${id}`);
   return res.data;
 };
 

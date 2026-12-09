@@ -1,9 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { CategoryImpact as CategoryImpactItem } from "@/lib/types";
 import { formatCurrency } from "@/lib/format";
 import { Badge } from "@/components/UI/badge";
 import { Separator } from "@/components/UI/separator";
+import { getCategoryIcon } from "@/lib/categories";
+import { useCategoryLabel } from "@/lib/useCategoryLabel";
 
 interface CategoryImpactProps {
   categories: CategoryImpactItem[];
@@ -24,11 +27,20 @@ export function CategoryImpact({
   savingsGoal,
   travelGoal,
 }: CategoryImpactProps) {
+  const t = useTranslations("Dashboard.categoryImpact");
+  const categoryLabel = useCategoryLabel();
+  const activeItem = activeCategory
+    ? categories.find((item) => item.category === activeCategory)
+    : undefined;
+  const activeLabel = activeItem
+    ? categoryLabel(activeItem.categoryId, activeItem.category)
+    : activeCategory;
+
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
-          Натисніть на категорію, щоб відфільтрувати список витрат нижче
+          {t("hint")}
         </p>
         {activeCategory ? (
           <button
@@ -36,16 +48,17 @@ export function CategoryImpact({
             onClick={() => onCategoryClick(null)}
             className="w-full self-start rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/15 sm:w-auto sm:py-1"
           >
-            {activeCategory} · скинути
+            {activeLabel} · {t("reset")}
           </button>
         ) : (
-          <span className="text-sm text-muted-foreground">Усі категорії</span>
+          <span className="text-sm text-muted-foreground">{t("all")}</span>
         )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((item) => {
           const active = activeCategory === item.category;
+          const Icon = getCategoryIcon(item.categoryIcon);
           return (
             <button
               key={item.category}
@@ -56,9 +69,9 @@ export function CategoryImpact({
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <p className="font-semibold text-foreground">
-                  <span className="mr-2">{item.categoryIcon}</span>
-                  {item.category}
+                <p className="flex items-center font-semibold text-foreground">
+                  <Icon className="mr-2 h-4 w-4 shrink-0" />
+                  {categoryLabel(item.categoryId, item.category)}
                 </p>
                 <span className="text-sm text-muted-foreground">{item.percent}%</span>
               </div>
@@ -66,7 +79,7 @@ export function CategoryImpact({
                 {formatCurrency(item.amount)}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                ~{formatCurrency(item.perDay)}/день на ліміт
+                {t("perDay", { amount: formatCurrency(item.perDay) })}
               </p>
             </button>
           );
@@ -76,14 +89,16 @@ export function CategoryImpact({
       <Separator className="my-5" />
       <div className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground">
-          Дохід: <span className="text-foreground">{formatCurrency(monthlyIncome)}</span> ·
-          Обов&apos;язкові: <span className="text-foreground">{formatCurrency(fixedExpenses)}</span> ·
-          Накопичення: <span className="text-foreground">{formatCurrency(savingsGoal)}</span> ·
-          Ціль подорожі: <span className="text-foreground">{formatCurrency(travelGoal)}</span>
+          {t("summary", {
+            income: formatCurrency(monthlyIncome),
+            fixed: formatCurrency(fixedExpenses),
+            savings: formatCurrency(savingsGoal),
+            travel: formatCurrency(travelGoal),
+          })}
         </p>
         <Badge variant="success" className="self-start px-3 py-1.5">
           <span className="h-2 w-2 rounded-full bg-[#4CAF7A]" />
-          Живий перерахунок
+          {t("live")}
         </Badge>
       </div>
     </div>
