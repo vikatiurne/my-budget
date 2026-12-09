@@ -25,25 +25,26 @@ class TravelCostServise {
     CalculationInfo[] | null | undefined
   > => {
     try {
-      const calculations = await TravelCost.find({ user_id: userId });
+      const calculations = await TravelCost.find({ user_id: userId }).select(
+        "title total personal_total travelers"
+      );
 
-      const dataForCalculationList = calculations
+      return calculations
         .map((item: ITravelCosts) => {
-          const desiredProperties = ["title", "total"];
-          const needProps: Partial<CalculationInfo> = {};
+          const personalTotal =
+            item.personal_total ??
+            (item.travelers && item.travelers > 0
+              ? item.total / item.travelers
+              : item.total);
 
-          for (const key of desiredProperties) {
-            if (item.hasOwnProperty(key))
-              needProps[key as keyof CalculationInfo] = item.get(key);
-          }
-
-          return needProps;
+          return {
+            title: item.title,
+            total: Math.round(personalTotal),
+          };
         })
         .filter(
           (item): item is CalculationInfo => !!item.title && !!item.total
         );
-
-      return dataForCalculationList;
     } catch (error: any) {
       throw error;
     }

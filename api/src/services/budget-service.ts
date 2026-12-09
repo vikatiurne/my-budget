@@ -16,6 +16,10 @@ export interface MonthlyDashboardSummary {
   hasBudget: boolean;
   currentBalance: number | null;
   incomeTotal: number;
+  monthlyIncome: number;
+  fixedExpenses: number;
+  savingsGoal: number;
+  travelGoal: number;
   expenseTotal: number;
   recentTransactions: DashboardTransaction[];
 }
@@ -95,6 +99,10 @@ class BudgetService {
         hasBudget: false,
         currentBalance: null,
         incomeTotal: 0,
+        monthlyIncome: 0,
+        fixedExpenses: 0,
+        savingsGoal: 0,
+        travelGoal: 0,
         expenseTotal: 0,
         recentTransactions: [],
       };
@@ -141,10 +149,27 @@ class BudgetService {
       .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())
       .slice(0, 5);
 
+    const incomeTotal = incomeTotals[0]?.total ?? 0;
+    const monthlyIncome =
+      budget.income && budget.income > 0
+        ? budget.income
+        : budget.monthly_income && budget.monthly_income > 0
+          ? budget.monthly_income
+          : incomeTotal;
+    const obligatoryTotal = (budget.obligatory_expenses ?? []).reduce(
+      (sum, item) => sum + item.amount,
+      0
+    );
+
     return {
       hasBudget: true,
       currentBalance: budget.budget,
-      incomeTotal: incomeTotals[0]?.total ?? 0,
+      incomeTotal,
+      monthlyIncome,
+      fixedExpenses:
+        obligatoryTotal > 0 ? obligatoryTotal : budget.fixed_expenses ?? 0,
+      savingsGoal: budget.savings_goal ?? 0,
+      travelGoal: budget.travel_goal ?? 0,
       expenseTotal: expenseTotals[0]?.total ?? 0,
       recentTransactions,
     };

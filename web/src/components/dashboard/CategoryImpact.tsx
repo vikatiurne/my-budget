@@ -11,6 +11,7 @@ interface CategoryImpactProps {
   onCategoryClick: (category: string | null) => void;
   monthlyIncome: number;
   fixedExpenses: number;
+  savingsGoal: number;
   travelGoal: number;
 }
 
@@ -20,6 +21,7 @@ export function CategoryImpact({
   onCategoryClick,
   monthlyIncome,
   fixedExpenses,
+  savingsGoal,
   travelGoal,
 }: CategoryImpactProps) {
   return (
@@ -76,6 +78,7 @@ export function CategoryImpact({
         <p className="text-muted-foreground">
           Дохід: <span className="text-foreground">{formatCurrency(monthlyIncome)}</span> ·
           Обов&apos;язкові: <span className="text-foreground">{formatCurrency(fixedExpenses)}</span> ·
+          Накопичення: <span className="text-foreground">{formatCurrency(savingsGoal)}</span> ·
           Ціль подорожі: <span className="text-foreground">{formatCurrency(travelGoal)}</span>
         </p>
         <Badge variant="success" className="self-start px-3 py-1.5">

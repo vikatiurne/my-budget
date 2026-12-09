@@ -19,9 +19,23 @@ export interface Income {
   title: string;
   price: number;
 }
+export interface IObligatoryExpense {
+  name: string;
+  amount: number;
+}
+
 export interface IBudget {
   name: string;
   budget: number;
+  month?: string;
+  income?: number;
+  monthly_income?: number;
+  obligatory_expenses?: IObligatoryExpense[];
+  fixed_expenses?: number;
+  savings_goal?: number;
+  travel_goal?: number;
+  free_pool?: number;
+  daily_limit?: number;
   user_id: string;
   date: IDate;
   createdAt?: Date;
@@ -50,6 +64,10 @@ export interface IMonthlyDashboardSummary {
   hasBudget: boolean;
   currentBalance: number | null;
   incomeTotal: number;
+  monthlyIncome: number;
+  fixedExpenses: number;
+  savingsGoal: number;
+  travelGoal: number;
   expenseTotal: number;
   recentTransactions: IDashboardTransaction[];
 }
@@ -162,6 +180,7 @@ export interface ISaveTravelPayload {
   currency: string;
   total_amount: number;
   total: number;
+  personal_total: number;
   expenses: ITravelExpense[];
 }
 

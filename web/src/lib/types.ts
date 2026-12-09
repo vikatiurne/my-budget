@@ -16,6 +16,7 @@ export interface DailyChartPoint {
 export interface BudgetData {
   monthlyIncome: number;
   fixedExpenses: number;
+  savingsGoal: number;
   travelGoal: number;
   currentExpenses: number;
   freePool: number;

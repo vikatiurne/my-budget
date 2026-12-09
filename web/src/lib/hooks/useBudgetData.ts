@@ -8,6 +8,7 @@ import { createExpense, deleteExpense, getDashboard, getExpenses } from "@/utils
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useBudgetQuery } from "@/hooks/useBudgetQuery";
 import { currentMonthYear } from "@/utils/currentMonthYear";
+import { getDaysLeftInMonth } from "@/utils/date";
 import type { BudgetData, CategoryImpact, DailyChartPoint, Transaction } from "@/lib/types";
 import type { IExpense } from "@/types/types";
 
@@ -52,13 +53,6 @@ function getMonthRange() {
   return { from, till, mounth, year };
 }
 
-function getDaysLeft(): number {
-  const now = new Date();
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const diff = end.getDate() - now.getDate() + 1;
-  return Math.max(1, diff);
-}
-
 function buildChartData(expenses: Array<IExpense & { createdAt?: string }>, dailyLimit: number): DailyChartPoint[] {
   const now = new Date();
   const days: DailyChartPoint[] = [];
@@ -101,7 +95,7 @@ export function useBudgetData() {
   });
 
   const expensesData = expensesQuery.data?.items as Array<IExpense & { createdAt?: string }> | undefined;
-  const daysLeft = getDaysLeft();
+  const daysLeft = getDaysLeftInMonth();
 
   const budget = useMemo<BudgetData | null>(() => {
     const dashboard = dashboardQuery.data;
@@ -109,11 +103,15 @@ export function useBudgetData() {
     if (!dashboard || !budgetRecord) return null;
 
     const expenses = expensesData ?? [];
-    const monthlyIncome = dashboard.incomeTotal;
+    const monthlyIncome = dashboard.monthlyIncome ?? dashboard.incomeTotal;
     const currentExpenses = dashboard.expenseTotal;
-    const fixedExpenses = 0;
-    const travelGoal = 0;
-    const freePool = Math.max(0, monthlyIncome - fixedExpenses - travelGoal - currentExpenses);
+    const fixedExpenses = dashboard.fixedExpenses ?? 0;
+    const savingsGoal = dashboard.savingsGoal ?? 0;
+    const travelGoal = dashboard.travelGoal ?? 0;
+    const freePool = Math.max(
+      0,
+      monthlyIncome - fixedExpenses - savingsGoal - travelGoal - currentExpenses
+    );
     const dailyLimit = daysLeft > 0 ? Math.floor(freePool / daysLeft) : 0;
     const transactions = expenses.map(mapExpense);
     const chartData = buildChartData(expenses, dailyLimit);
@@ -121,6 +119,7 @@ export function useBudgetData() {
     return {
       monthlyIncome,
       fixedExpenses,
+      savingsGoal,
       travelGoal,
       currentExpenses,
       freePool,

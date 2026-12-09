@@ -1,0 +1,536 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
+import { AxiosError } from "axios";
+import { toast } from "sonner";
+import { Button } from "@/components/UI/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/UI/dialog";
+import { Input } from "@/components/UI/input";
+import { Label } from "@/components/UI/label";
+import { Select } from "@/components/UI/select";
+import { Tooltip } from "@/components/UI/tooltip";
+import { ObligatoryExpensesSelect } from "@/components/budget/ObligatoryExpensesSelect";
+import { useAuthContext } from "@/hooks/useAuthContext";
+import { usePreviousBudgetQuery } from "@/hooks/usePreviousBudgetQuery";
+import { createBudget } from "@/utils/api";
+import { currentMonthYear } from "@/utils/currentMonthYear";
+import {
+  getDaysLeftInMonth,
+  getMonthName,
+  getPreviousMonthYear,
+} from "@/utils/date";
+import { formatCurrency } from "@/lib/format";
+import type {
+  IBudgetUpdate,
+  ICalculationInfo,
+  IObligatoryExpense,
+} from "@/types/types";
+
+export type BudgetPreset = "blank" | "rule" | "november";
+
+interface CreateBudgetModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  preset: BudgetPreset;
+  savedTrips: ICalculationInfo[];
+}
+
+interface BudgetFormValues {
+  income: number;
+  obligatory: IObligatoryExpense[];
+  savings: number;
+  travel: number;
+}
+
+const FALLBACK_RULE_INCOME = 65000;
+const FALLBACK_NOVEMBER = {
+  income: 65000,
+  savings: 5000,
+  travel: 13000,
+};
+
+function parseAmount(value: string): number {
+  const parsed = Number.parseFloat(value.replace(/\s/g, "").replace(",", "."));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+function buildRuleValues(
+  baseIncome: number,
+  obligatoryName: string
+): BudgetFormValues {
+  const income = Math.round(baseIncome);
+  return {
+    income,
+    obligatory: [
+      { name: obligatoryName, amount: Math.round(income * 0.5) },
+    ],
+    savings: Math.round(income * 0.2),
+    travel: Math.round(income * 0.3),
+  };
+}
+
+function buildNovemberValues(
+  previousBudget: IBudgetUpdate | null,
+  fallbackObligatory: IObligatoryExpense[],
+  legacyObligatoryName: string
+): BudgetFormValues {
+  if (!previousBudget) {
+    return {
+      income: FALLBACK_NOVEMBER.income,
+      obligatory: fallbackObligatory,
+      savings: FALLBACK_NOVEMBER.savings,
+      travel: FALLBACK_NOVEMBER.travel,
+    };
+  }
+
+  const previousIncome =
+    previousBudget.income && previousBudget.income > 0
+      ? previousBudget.income
+      : previousBudget.monthly_income && previousBudget.monthly_income > 0
+        ? previousBudget.monthly_income
+        : previousBudget.budget && previousBudget.budget > 0
+          ? previousBudget.budget
+          : 0;
+  const previousObligatory = previousBudget.obligatory_expenses?.length
+    ? previousBudget.obligatory_expenses
+    : previousBudget.fixed_expenses
+      ? [{ name: legacyObligatoryName, amount: previousBudget.fixed_expenses }]
+      : [];
+
+  return {
+    income: previousIncome || FALLBACK_NOVEMBER.income,
+    obligatory: previousObligatory.length
+      ? previousObligatory
+      : fallbackObligatory,
+    savings: previousBudget.savings_goal ?? 0,
+    travel: previousBudget.travel_goal ?? 0,
+  };
+}
+
+export function CreateBudgetModal({
+  open,
+  onOpenChange,
+  preset,
+  savedTrips,
+}: CreateBudgetModalProps) {
+  const t = useTranslations("HomeEmpty");
+  const locale = useLocale();
+  const { userId } = useAuthContext();
+  const queryClient = useQueryClient();
+  const wasOpen = useRef(false);
+  const previousBudgetQuery = usePreviousBudgetQuery(open);
+  const previousBudget = previousBudgetQuery.data?.[0] ?? null;
+  const isPreviousBudgetLoading = previousBudgetQuery.isFetching;
+
+  const [income, setIncome] = useState("");
+  const [obligatoryExpenses, setObligatoryExpenses] = useState<
+    IObligatoryExpense[]
+  >([]);
+  const [savingsGoal, setSavingsGoal] = useState("");
+  const [travelGoal, setTravelGoal] = useState("");
+  const [selectedTrip, setSelectedTrip] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const current = currentMonthYear();
+  const monthIndex = Number(current.mounth) - 1;
+  const monthName = getMonthName(monthIndex, locale);
+  const monthGenitive = getMonthName(monthIndex, locale, "genitive");
+  const daysLeft = getDaysLeftInMonth();
+  const previousMonth = getPreviousMonthYear();
+  const previousMonthName = getMonthName(
+    Number(previousMonth.mounth) - 1,
+    locale,
+    "genitive"
+  );
+  const hasPreviousBudget = Boolean(previousBudget);
+  const canApplyPreviousBudget =
+    hasPreviousBudget && !isPreviousBudgetLoading;
+
+  const incomeValue = parseAmount(income);
+  const obligatoryTotal = obligatoryExpenses.reduce(
+    (sum, item) => sum + item.amount,
+    0
+  );
+  const savingsValue = parseAmount(savingsGoal);
+  const travelValue = parseAmount(travelGoal);
+  const freePool = incomeValue - obligatoryTotal - savingsValue - travelValue;
+  const dailyLimit = daysLeft > 0 ? Math.floor(freePool / daysLeft) : 0;
+  const canSave = incomeValue > 0 && Boolean(userId) && !isSaving;
+
+  const applyValues = useCallback((values: BudgetFormValues) => {
+    setIncome(values.income ? String(Math.round(values.income)) : "");
+    setObligatoryExpenses(
+      values.obligatory.map((item) => ({
+        name: item.name,
+        amount: Math.round(item.amount),
+      }))
+    );
+    setSavingsGoal(values.savings ? String(Math.round(values.savings)) : "");
+    setTravelGoal(values.travel ? String(Math.round(values.travel)) : "");
+    setSelectedTrip("");
+  }, []);
+
+  const fallbackObligatory = useCallback<() => IObligatoryExpense[]>(
+    () => [
+      { name: t("categoryRent"), amount: 10000 },
+      { name: t("categoryUtilities"), amount: 5000 },
+      { name: t("categoryInternet"), amount: 500 },
+      { name: t("categorySecurity"), amount: 800 },
+    ],
+    [t]
+  );
+
+  const clearFields = useCallback(() => {
+    applyValues({ income: 0, obligatory: [], savings: 0, travel: 0 });
+  }, [applyValues]);
+
+  const applyNovember = useCallback(() => {
+    if (!canApplyPreviousBudget) return;
+
+    applyValues(
+      buildNovemberValues(
+        previousBudget,
+        fallbackObligatory(),
+        t("legacyObligatoryName")
+      )
+    );
+  }, [
+    applyValues,
+    canApplyPreviousBudget,
+    fallbackObligatory,
+    previousBudget,
+    t,
+  ]);
+
+  useEffect(() => {
+    if (!open) {
+      wasOpen.current = false;
+      return;
+    }
+
+    if (wasOpen.current) return;
+    if (preset === "november" && isPreviousBudgetLoading) return;
+
+    wasOpen.current = true;
+
+    if (preset === "rule") {
+      applyValues(
+        buildRuleValues(FALLBACK_RULE_INCOME, t("ruleObligatoryName"))
+      );
+      return;
+    }
+
+    if (preset === "november") {
+      applyValues(
+        canApplyPreviousBudget
+          ? buildNovemberValues(
+              previousBudget,
+              fallbackObligatory(),
+              t("legacyObligatoryName")
+            )
+          : { income: 0, obligatory: [], savings: 0, travel: 0 }
+      );
+      return;
+    }
+
+    applyValues({ income: 0, obligatory: [], savings: 0, travel: 0 });
+  }, [
+    open,
+    preset,
+    previousBudget,
+    isPreviousBudgetLoading,
+    canApplyPreviousBudget,
+    applyValues,
+    fallbackObligatory,
+    t,
+  ]);
+
+  function handleTripSelect(value: string) {
+    setSelectedTrip(value);
+    if (value === "") return;
+
+    const trip = savedTrips[Number(value)];
+    if (trip) {
+      setTravelGoal(String(Math.round(trip.total)));
+    }
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!canSave) return;
+
+    setIsSaving(true);
+    try {
+      await createBudget({
+        name: `monthly budget:${current.mounth}_${current.year}`,
+        budget: Math.round(freePool),
+        month: `${current.year}-${current.mounth.padStart(2, "0")}`,
+        income: Math.round(incomeValue),
+        monthly_income: Math.round(incomeValue),
+        obligatory_expenses: obligatoryExpenses.map((item) => ({
+          name: item.name,
+          amount: Math.round(item.amount),
+        })),
+        fixed_expenses: Math.round(obligatoryTotal),
+        savings_goal: Math.round(savingsValue),
+        travel_goal: Math.round(travelValue),
+        free_pool: Math.round(freePool),
+        daily_limit: dailyLimit,
+        date: current,
+        user_id: userId,
+      });
+
+      toast.success(t("success"));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["budget"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["budgets"] }),
+      ]);
+      onOpenChange(false);
+    } catch (error) {
+      const message =
+        error instanceof AxiosError &&
+        typeof error.response?.data?.message === "string"
+          ? error.response.data.message
+          : t("error");
+      toast.error(message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  const previousMonthButton = (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="w-full disabled:cursor-not-allowed"
+      disabled={!canApplyPreviousBudget}
+      onClick={applyNovember}
+    >
+      {t("fillPreviousMonth", { month: previousMonthName })}
+    </Button>
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[90vh] flex-col overflow-hidden p-5 sm:max-w-[600px]">
+        <DialogHeader className="mb-3 shrink-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            {t("modalEyebrow", {
+              month: monthName,
+              year: current.year,
+              count: daysLeft,
+            })}
+          </p>
+          <DialogTitle className="mt-1 text-xl">
+            {t("modalTitle", { month: monthName, year: current.year })}
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-xs">
+            {t("modalDescription")}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="min-h-0 overflow-y-auto pr-1">
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              onClick={clearFields}
+            >
+              {t("clearFields")}
+            </Button>
+            {!hasPreviousBudget && !isPreviousBudgetLoading ? (
+              <Tooltip
+                content={t("noPreviousMonthBudget")}
+                align="end"
+                wrapperClassName="cursor-not-allowed"
+              >
+                {previousMonthButton}
+              </Tooltip>
+            ) : (
+              previousMonthButton
+            )}
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+              <Label htmlFor="budget-income" className="mb-1 block">
+                {t("incomeLabel")}
+              </Label>
+              <Input
+                id="budget-income"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="decimal"
+                value={income}
+                onChange={(event) => setIncome(event.target.value)}
+                placeholder={t("incomePlaceholder")}
+                className="h-9 py-2"
+              />
+            </div>
+
+            <ObligatoryExpensesSelect
+              value={obligatoryExpenses}
+              onChange={setObligatoryExpenses}
+            />
+
+            <div>
+              <Label htmlFor="budget-savings" className="mb-1 block">
+                {t("savingsLabel")}
+              </Label>
+              <Input
+                id="budget-savings"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="decimal"
+                value={savingsGoal}
+                onChange={(event) => setSavingsGoal(event.target.value)}
+                placeholder={t("savingsPlaceholder")}
+                className="h-9 py-2"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="budget-goal" className="mb-1 block">
+                  {t("goalLabel")}
+                </Label>
+                <Input
+                  id="budget-goal"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputMode="decimal"
+                  value={travelGoal}
+                  onChange={(event) => setTravelGoal(event.target.value)}
+                  placeholder={t("goalPlaceholder")}
+                  className="h-9 py-2"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="budget-trip" className="mb-1 block">
+                  {t("savedTripLabel")}
+                </Label>
+                <Select
+                  id="budget-trip"
+                  value={selectedTrip}
+                  onChange={(event) => handleTripSelect(event.target.value)}
+                  disabled={savedTrips.length === 0}
+                  className="h-9 py-2"
+                >
+                  <option value="">
+                    {savedTrips.length > 0
+                      ? t("selectTripPlaceholder")
+                      : t("noSavedTrips")}
+                  </option>
+                  {savedTrips.map((trip, index) => (
+                    <option key={`${trip.title}-${index}`} value={index}>
+                      {trip.title} · {formatCurrency(trip.total)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-green-50 p-3">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("totalsIncome")}
+                  </dt>
+                  <dd className="font-semibold text-foreground">
+                    {formatCurrency(incomeValue)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("totalsObligatory")}
+                  </dt>
+                  <dd className="font-semibold text-foreground">
+                    -{formatCurrency(obligatoryTotal)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("totalsSavings")}
+                  </dt>
+                  <dd className="font-semibold text-foreground">
+                    -{formatCurrency(savingsValue)}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <dt className="text-muted-foreground">
+                    {t("totalsTravel")}
+                  </dt>
+                  <dd className="font-semibold text-foreground">
+                    -{formatCurrency(travelValue)}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-2 grid grid-cols-2 gap-3 border-t border-primary/20 pt-2">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("totalsFreePool")}
+                  </p>
+                  <p className="mt-0.5 text-lg font-bold leading-tight text-foreground">
+                    {formatCurrency(freePool)}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("totalsDailyLimit")}
+                  </p>
+                  <p className="mt-0.5 text-lg font-bold leading-tight text-primary">
+                    {formatCurrency(dailyLimit)}{" "}
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {t("perDay")}
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("calcForDays", {
+                      count: daysLeft,
+                      month: monthGenitive,
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 sm:w-auto"
+                onClick={() => onOpenChange(false)}
+              >
+                {t("cancel")}
+              </Button>
+              <Button
+                type="submit"
+                disabled={!canSave}
+                className="h-10 sm:flex-1"
+              >
+                {isSaving ? t("saving") : t("save")}
+              </Button>
+            </div>
+          </form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
