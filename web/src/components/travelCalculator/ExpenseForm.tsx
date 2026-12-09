@@ -213,7 +213,6 @@ export function ExpenseForm({
         quantity={formQuantity}
         isDaily={formIsDaily}
         daysCount={formDaysCount}
-        splitType={formSplitType}
         days={days}
         onApply={(quantity, isDaily, daysCount) => {
           onFormQuantityChange(quantity);

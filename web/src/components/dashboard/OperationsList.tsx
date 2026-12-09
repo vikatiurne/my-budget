@@ -6,11 +6,7 @@ import { Search, X } from "lucide-react";
 import type { Transaction } from "@/lib/types";
 import { formatCurrency, formatDate } from "@/lib/format";
 import { getMonthName } from "@/utils/date";
-import {
-  getCategoryById,
-  getCategoryIcon,
-  getIncomeCategoryById,
-} from "@/lib/categories";
+import { getCategoryIcon } from "@/lib/categories";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/UI/card";
 import { Badge } from "@/components/UI/badge";
 import { Input } from "@/components/UI/input";
@@ -161,11 +157,7 @@ export function OperationsList({
             {filtered.map((operation, index) => {
               const isIncome = operation.type === "income";
               const isDeleting = pendingId === operation.id;
-              const Icon = getCategoryIcon(
-                isIncome
-                  ? getIncomeCategoryById(operation.categoryId)?.icon
-                  : getCategoryById(operation.categoryId)?.icon
-              );
+              const Icon = getCategoryIcon(operation.categoryIcon);
               return (
                 <li
                   key={`${operation.type}-${operation.id}`}
@@ -188,7 +180,13 @@ export function OperationsList({
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                       <Badge
-                        variant={isIncome ? "success" : "muted"}
+                        variant={
+                          operation.savingsFlow
+                            ? "warning"
+                            : isIncome
+                              ? "success"
+                              : "muted"
+                        }
                         className="rounded-md px-2 py-0.5 text-[11px] font-medium"
                       >
                         {categoryLabel(operation.categoryId, operation.category)}

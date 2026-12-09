@@ -152,13 +152,12 @@
     },
     "additionalSettings": "Додаткові налаштування",
     "expenseSettingsTitle": "Налаштування витрати",
+    "close": "Закрити",
     "quantity": "Кількість (шт.)",
     "dailyExpense": "Щоденна витрата",
     "dailyExpenseHint": "Ця сума витрачається щодня",
     "daysCountLabel": "Кількість днів",
     "daysCountHint": "Кількість днів",
-    "forWhom": "Для кого",
-    "forOnePerson": "На одного",
     "apply": "Застосувати",
     "cancel": "Скасувати",
     "qtyBadge": "{count} шт.",
@@ -350,7 +349,8 @@
     "obligatoryAmountPlaceholder": "Сума, ₴",
     "obligatoryAdd": "Додати",
     "obligatoryCancel": "Скасувати",
-    "obligatoryTotal": "Обов'язкові витрати (разом)"
+    "obligatoryTotal": "Обов'язкові витрати (разом)",
+    "savingsHint": "Ця сума одразу потрапить у Банку заощаджень після збереження бюджету."
   },
   "Auth": {
     "placeholderName": "Ваше ім'я...",
@@ -612,7 +612,18 @@
       "incomeCategory": "Джерело доходу",
       "saving": "Зберігаємо...",
       "addIncome": "+ Додати дохід",
-      "addExpense": "Додати"
+      "addExpense": "Додати",
+      "savingsWithdrawn": "Із заощаджень у бюджет: +{amount}"
+    },
+    "incomeDestination": {
+      "title": "Куди зберегти дохід?",
+      "description": "Оберіть, куди зарахувати цю суму.",
+      "amountLabel": "Сума доходу",
+      "toBudget": "У бюджет",
+      "toBudgetHint": "Збільшить денний ліміт",
+      "toSavings": "У банку",
+      "toSavingsHint": "Збережеться як заощадження",
+      "cancel": "Скасувати"
     },
     "picker": {
       "empty": "Не обрано",
@@ -688,7 +699,8 @@
       "incomeAdded": "Дохід додано",
       "incomeAddError": "Не вдалося додати дохід",
       "incomeDeleted": "Дохід видалено",
-      "incomeDeleteError": "Не вдалося видалити дохід"
+      "incomeDeleteError": "Не вдалося видалити дохід",
+      "savingsIncomeAdded": "Дохід додано в банку заощаджень"
     },
     "categories": {
       "groceries": "Продукти",
@@ -726,7 +738,34 @@
       "business": "Бізнес",
       "cashback": "Кешбек",
       "refund": "Повернення",
-      "other_income": "Інше"
+      "other_income": "Інше",
+      "savings_deposit": "Заощадження",
+      "savings_withdrawal": "Із заощаджень"
+    },
+    "savings": {
+      "cardTitle": "Банка заощаджень",
+      "cardHint": "Натисніть, щоб вивести або поповнити",
+      "manage": "Керувати",
+      "close": "Закрити",
+      "dialogTitle": "Банка заощаджень",
+      "available": "Доступно: {amount}",
+      "tabWithdraw": "Вивести в бюджет",
+      "tabDeposit": "Внести / Змінити",
+      "withdrawDescription": "Доступно: {amount}. Гроші зараховуються як дохід і збільшують денний ліміт.",
+      "all": "Усе",
+      "withdrawAmountLabel": "Сума виводу, ₴",
+      "withdrawButton": "Вивести",
+      "processing": "Обробляємо...",
+      "depositDescription": "Вкажіть суму вже наявних накопичень або поповніть банку напряму (не впливає на поточний дохід місяця).",
+      "depositAmountLabel": "Сума, ₴",
+      "addButton": "+ Додати",
+      "setExactButton": "Встановити як точний залишок банки",
+      "toasts": {
+        "updated": "Банку оновлено",
+        "withdrawn": "Гроші виведено в бюджет",
+        "updateError": "Не вдалося оновити банку",
+        "withdrawError": "Не вдалося вивести гроші"
+      }
     }
   }
 }
