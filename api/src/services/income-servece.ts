@@ -1,5 +1,6 @@
 import Income, { IIncome } from "../models/Incomes";
 import Budget from "../models/Budget";
+import SavingsWallet from "../models/SavingsWallet";
 
 const notFound = (message: string): Error & { status: number } =>
   Object.assign(new Error(message), { status: 404 });
@@ -13,6 +14,7 @@ type IncomePayload = {
   note?: string;
   date?: string | Date;
   month?: string;
+  toSavings?: boolean;
 };
 
 function normalizeAmount(data: IncomePayload): number {
@@ -102,18 +104,35 @@ class IncomeService {
       const month = incomedata.month ?? monthFromDate(date);
       const source = incomedata.source?.trim();
       const note = incomedata.note?.trim();
+      const price = normalizeAmount(incomedata);
+      const toSavings = Boolean(incomedata.toSavings);
 
       const newincome = new Income({
         title: normalizeTitle({ ...incomedata, source, note }),
-        price: normalizeAmount(incomedata),
+        price,
         budget_id: budget._id,
         user_id: userId,
         source,
         note,
         month,
         date,
+        savings_flow: toSavings ? "deposit" : null,
       });
       await newincome.save();
+
+      if (toSavings) {
+        try {
+          await SavingsWallet.findOneAndUpdate(
+            { user_id: userId },
+            { $inc: { balance: price } },
+            { new: true, upsert: true, setDefaultsOnInsert: true }
+          );
+        } catch (error: unknown) {
+          await Income.deleteOne({ _id: newincome._id });
+          throw error;
+        }
+      }
+
       const incomes = await this.getIncomes(String(budget._id), userId);
       return incomes;
     } catch (error: unknown) {
@@ -137,11 +156,30 @@ class IncomeService {
 
       const source = incomedata.source?.trim() ?? income.source;
       const note = incomedata.note?.trim() ?? income.note;
-      income.title = normalizeTitle({ ...incomedata, source, note });
-      income.price = normalizeAmount({
+      const previousPrice = income.price;
+      const nextPrice = normalizeAmount({
         amount: incomedata.amount,
         price: incomedata.price ?? income.price,
       });
+
+      if (income.savings_flow === "deposit" && nextPrice !== previousPrice) {
+        await SavingsWallet.findOneAndUpdate(
+          { user_id: userId },
+          { $inc: { balance: nextPrice - previousPrice } },
+          { upsert: true, setDefaultsOnInsert: true }
+        );
+      }
+
+      if (income.savings_flow === "withdrawal" && nextPrice !== previousPrice) {
+        await SavingsWallet.findOneAndUpdate(
+          { user_id: userId },
+          { $inc: { balance: previousPrice - nextPrice } },
+          { upsert: true, setDefaultsOnInsert: true }
+        );
+      }
+
+      income.title = normalizeTitle({ ...incomedata, source, note });
+      income.price = nextPrice;
       income.source = source;
       income.note = note;
       if (incomedata.date) income.date = new Date(incomedata.date);
@@ -167,6 +205,29 @@ class IncomeService {
     if (!budget) throw notFound("Income not found");
 
     await Income.deleteOne({ _id: income._id });
+
+    if (income.savings_flow === "deposit") {
+      const debited = await SavingsWallet.findOneAndUpdate(
+        { user_id: userId, balance: { $gte: income.price } },
+        { $inc: { balance: -income.price } },
+        { new: true }
+      );
+      if (!debited) {
+        await SavingsWallet.updateOne(
+          { user_id: userId },
+          { $set: { balance: 0 } }
+        );
+      }
+    }
+
+    if (income.savings_flow === "withdrawal") {
+      await SavingsWallet.findOneAndUpdate(
+        { user_id: userId },
+        { $inc: { balance: income.price } },
+        { upsert: true, setDefaultsOnInsert: true }
+      );
+    }
+
     return { id: String(income._id), budgetId: String(budget._id) };
   };
 }

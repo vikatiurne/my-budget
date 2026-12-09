@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Budget, { IBudget, IDate } from "../models/Budget";
 import Expense from "../models/Expenses";
 import Income from "../models/Incomes";
+import SavingsWallet from "../models/SavingsWallet";
 import { ExpenseStats, minMaxAvarage } from "../utils/minMaxAvarage";
 
 export interface DashboardTransaction {
@@ -24,6 +25,7 @@ export interface MonthlyDashboardSummary {
   travelGoal: number;
   expenseTotal: number;
   freePool: number;
+  savingsWithdrawnTotal: number;
   recentTransactions: DashboardTransaction[];
 }
 
@@ -35,6 +37,16 @@ class BudgetService {
     try {
       const newbudget = new Budget({ ...budgetdata, user_id: userId });
       await newbudget.save();
+
+      const savingsGoal = budgetdata.savings_goal ?? 0;
+      if (savingsGoal > 0) {
+        await SavingsWallet.findOneAndUpdate(
+          { user_id: userId },
+          { $inc: { balance: savingsGoal } },
+          { new: true, upsert: true, setDefaultsOnInsert: true }
+        );
+      }
+
       const allbudgets = this.getAllBudgets(userId);
       return allbudgets;
     } catch (error: any) {
@@ -110,20 +122,40 @@ class BudgetService {
         travelGoal: 0,
         expenseTotal: 0,
         freePool: 0,
+        savingsWithdrawnTotal: 0,
         recentTransactions: [],
       };
     }
 
     const budgetId = new mongoose.Types.ObjectId(String(budget._id));
     const budgetFilter = { budget_id: budgetId };
-    const [incomeTotals, expenseTotals, recentIncomes, recentExpenses] =
-      await Promise.all([
+    const [
+      incomeTotals,
+      expenseTotals,
+      savingsWithdrawalTotals,
+      recentIncomes,
+      recentExpenses,
+    ] = await Promise.all([
         Income.aggregate<{ total: number }>([
-          { $match: budgetFilter },
+          {
+            $match: {
+              ...budgetFilter,
+              savings_flow: { $ne: "deposit" },
+            },
+          },
           { $group: { _id: null, total: { $sum: "$price" } } },
         ]),
         Expense.aggregate<{ total: number }>([
           { $match: budgetFilter },
+          { $group: { _id: null, total: { $sum: "$price" } } },
+        ]),
+        Income.aggregate<{ total: number }>([
+          {
+            $match: {
+              ...budgetFilter,
+              savings_flow: "withdrawal",
+            },
+          },
           { $group: { _id: null, total: { $sum: "$price" } } },
         ]),
         Income.find(budgetFilter)
@@ -173,6 +205,7 @@ class BudgetService {
     const savingsGoal = budget.savings_goal ?? 0;
     const travelGoal = budget.travel_goal ?? 0;
     const expenseTotal = expenseTotals[0]?.total ?? 0;
+    const savingsWithdrawnTotal = savingsWithdrawalTotals[0]?.total ?? 0;
     const freePool = Math.max(
       0,
       totalIncome - fixedExpenses - savingsGoal - travelGoal - expenseTotal
@@ -190,6 +223,7 @@ class BudgetService {
       travelGoal,
       expenseTotal,
       freePool,
+      savingsWithdrawnTotal,
       recentTransactions,
     };
   };

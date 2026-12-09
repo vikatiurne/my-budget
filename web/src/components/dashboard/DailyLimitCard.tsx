@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { Button } from "@/components/UI/button";
 import { Input } from "@/components/UI/input";
@@ -11,6 +11,8 @@ import {
   CategoryPickerTrigger,
 } from "@/components/calculator/CategoryPicker";
 import { CategoryBottomSheet } from "@/components/calculator/CategoryBottomSheet";
+import { SavingsWalletWidget } from "./SavingsWalletWidget";
+import { IncomeDestinationModal } from "./IncomeDestinationModal";
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
@@ -20,8 +22,10 @@ import {
 import { useCreateIncome } from "@/lib/hooks/useIncomes";
 import { useCreateTransaction } from "@/lib/hooks/useBudgetData";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useSavingsWallet } from "@/lib/hooks/useSavings";
 
 type OperationType = "expense" | "income";
+type IncomeTarget = "budget" | "savings";
 
 interface DailyLimitCardProps {
   dailyLimit: number;
@@ -35,6 +39,7 @@ interface DailyLimitCardProps {
   savingsGoal: number;
   travelGoal: number;
   currentExpenses: number;
+  savingsWithdrawnTotal: number;
 }
 
 export function DailyLimitCard({
@@ -49,6 +54,7 @@ export function DailyLimitCard({
   savingsGoal,
   travelGoal,
   currentExpenses,
+  savingsWithdrawnTotal,
 }: DailyLimitCardProps) {
   const t = useTranslations("Dashboard.dailyLimit");
   const [operationType, setOperationType] = useState<OperationType>("expense");
@@ -58,12 +64,16 @@ export function DailyLimitCard({
   const [note, setNote] = useState("");
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isCategorySheetOpen, setIsCategorySheetOpen] = useState(false);
+  const [isIncomeDestinationOpen, setIsIncomeDestinationOpen] =
+    useState(false);
   const [pickerOverride, setPickerOverride] = useState<
     "open" | "closed" | null
   >(null);
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const savingsWallet = useSavingsWallet();
   const createTransaction = useCreateTransaction(budgetId);
   const createIncome = useCreateIncome(month);
+  const savingsBalance = savingsWallet.data?.balance ?? 0;
 
   const selectedCategory =
     getCategoryById(categoryId) ?? EXPENSE_CATEGORIES[0];
@@ -112,6 +122,7 @@ export function DailyLimitCard({
     setOperationType(type);
     setPickerOverride(null);
     setIsCategorySheetOpen(false);
+    setIsIncomeDestinationOpen(false);
   }
 
   function togglePicker() {
@@ -146,21 +157,7 @@ export function DailyLimitCard({
     if (!value || value <= 0 || pending) return;
 
     if (operationType === "income") {
-      createIncome.mutate(
-        {
-          amount: value,
-          source: selectedIncomeCategory.label,
-          note: note.trim(),
-          month,
-          date: new Date().toISOString(),
-        },
-        {
-          onSuccess: () => {
-            setAmount("");
-            setNote("");
-          },
-        }
-      );
+      setIsIncomeDestinationOpen(true);
       return;
     }
 
@@ -176,6 +173,33 @@ export function DailyLimitCard({
         onSuccess: () => {
           setAmount("");
           setNote("");
+          setCategoryId("");
+          setPickerOverride(null);
+        },
+      }
+    );
+  }
+
+  function handleIncomeDestination(target: IncomeTarget) {
+    const value = Number(amount);
+    if (!value || value <= 0 || pending) return;
+
+    createIncome.mutate(
+      {
+        amount: value,
+        source: selectedIncomeCategory.label,
+        note: note.trim(),
+        month,
+        date: new Date().toISOString(),
+        toSavings: target === "savings",
+      },
+      {
+        onSuccess: () => {
+          setAmount("");
+          setNote("");
+          setIncomeCategoryId("");
+          setPickerOverride(null);
+          setIsIncomeDestinationOpen(false);
         },
       }
     );
@@ -188,92 +212,112 @@ export function DailyLimitCard({
 
       <div className="relative flex flex-col gap-8">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-[0.12em]">
+          <div className="flex w-full items-center justify-between gap-2">
+            <div className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-white/10 px-2 py-1.5 text-[10px] font-semibold tracking-normal sm:px-3 sm:text-[11px] sm:tracking-[0.12em]">
               <span className="h-2 w-2 rounded-full bg-[#F5C542]" />
               {t("badge")}
             </div>
-            <p className="text-sm text-white/75">
+            <p className="shrink-0 whitespace-nowrap text-[10px] text-white/75 sm:text-sm">
               {t("daysLeft", { count: daysLeft })}
             </p>
           </div>
 
-          <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-end">
-            <div className="relative flex h-[150px] w-[260px] shrink-0 items-end justify-center">
-              <svg
-                viewBox="0 0 200 120"
-                className="absolute inset-0 h-full w-full"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 22 100 A 78 78 0 0 1 178 100"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.16)"
-                  strokeWidth={10}
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 22 100 A 78 78 0 0 1 178 100"
-                  fill="none"
-                  stroke="#F5C542"
-                  strokeWidth={10}
-                  strokeLinecap="round"
-                  strokeDasharray={`${dash} ${circumference}`}
-                />
-              </svg>
-              <div className="relative pb-1 text-center">
-                <div className="flex items-end justify-center gap-2">
-                  <span className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">
-                    {new Intl.NumberFormat("uk-UA").format(dailyLimit)}
-                  </span>
-                  <span className="mb-1 text-2xl font-semibold">₴</span>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 md:items-center lg:grid-cols-3 lg:items-end lg:gap-8">
+            <div className="flex w-full flex-col items-center gap-6 text-center md:items-center md:text-center lg:contents">
+              <div className="relative flex h-[150px] w-full max-w-[260px] shrink-0 items-end justify-center lg:justify-self-start">
+                <svg
+                  viewBox="0 0 200 120"
+                  className="absolute inset-0 h-full w-full"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 22 100 A 78 78 0 0 1 178 100"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.16)"
+                    strokeWidth={10}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 22 100 A 78 78 0 0 1 178 100"
+                    fill="none"
+                    stroke="#F5C542"
+                    strokeWidth={10}
+                    strokeLinecap="round"
+                    strokeDasharray={`${dash} ${circumference}`}
+                  />
+                </svg>
+                <div className="relative pb-1 text-center">
+                  <div className="flex items-end justify-center gap-2">
+                    <span className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">
+                      {new Intl.NumberFormat("uk-UA").format(dailyLimit)}
+                    </span>
+                    <span className="mb-1 text-2xl font-semibold">₴</span>
+                  </div>
+                  <p className="mt-2 text-base text-white/70">
+                    {t("perDay")}
+                  </p>
                 </div>
-                <p className="mt-2 text-base text-white/70">{t("perDay")}</p>
+              </div>
+
+              <div className="w-full max-w-md md:max-w-none lg:max-w-none lg:justify-self-center lg:text-center">
+                <p className="text-sm text-white/70">{t("freePool")}</p>
+                <p className="mt-1 text-3xl font-semibold">
+                  {formatCurrency(freePool)}
+                </p>
+                {incomeRecordsTotal > 0 ? (
+                  <div className="mx-auto mt-3 flex max-w-md items-start gap-2 rounded-xl bg-[#E6F1EA] px-3 py-2 text-center text-xs font-medium leading-5 text-primary lg:mx-auto lg:text-center">
+                    <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      {t("incomeBoost", {
+                        income: formatCurrency(incomeRecordsTotal),
+                        perDay: formatCurrency(incomeBoostPerDay),
+                      })}
+                    </span>
+                  </div>
+                ) : null}
+                {savingsWithdrawnTotal > 0 ? (
+                  <div className="mx-auto mt-2 flex max-w-md items-start gap-2 rounded-xl bg-white/10 px-3 py-2 text-center text-xs font-medium leading-5 text-[#F5C542] lg:mx-auto lg:text-center">
+                    <ArrowDownToLine className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      {t("savingsWithdrawn", {
+                        amount: formatCurrency(savingsWithdrawnTotal),
+                      })}
+                    </span>
+                  </div>
+                ) : null}
               </div>
             </div>
 
-            <div className="pb-2 sm:text-left">
-              <p className="text-sm text-white/70">{t("freePool")}</p>
-              <p className="mt-1 text-3xl font-semibold">
-                {formatCurrency(freePool)}
-              </p>
-              {incomeRecordsTotal > 0 ? (
-                <div className="mt-3 flex max-w-md items-start gap-2 rounded-xl bg-[#E6F1EA] px-3 py-2 text-left text-xs font-medium leading-5 text-primary">
-                  <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    {t("incomeBoost", {
-                      income: formatCurrency(incomeRecordsTotal),
-                      perDay: formatCurrency(incomeBoostPerDay),
-                    })}
-                  </span>
-                </div>
-              ) : null}
-            </div>
+            <SavingsWalletWidget
+              balance={savingsBalance}
+              month={month}
+              className="w-full md:max-w-[320px] md:justify-self-end "
+            />
           </div>
         </div>
 
-        <div className="grid grid-cols-3 divide-x divide-white/20 border-t border-white/20 pt-5 text-center sm:text-left">
-          <div className="px-2 first:pl-0">
-            <p className="text-[11px] leading-4 text-white/60 sm:text-xs">
+        <div className="flex flex-col gap-4 border-t border-white/20 pt-5 md:grid md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/20 md:text-left">
+          <div className="flex items-center justify-between gap-3 md:block md:px-4 md:first:pl-0">
+            <p className="text-xs leading-4 text-white/60 md:text-[11px]">
               {t("totalIncome")}
             </p>
-            <p className="mt-1 text-lg font-semibold">
+            <p className="whitespace-nowrap text-lg font-semibold">
               {formatCurrency(totalIncome)}
             </p>
           </div>
-          <div className="px-2">
-            <p className="text-[11px] leading-4 text-white/60 sm:text-xs">
+          <div className="flex items-center justify-between gap-3 md:block md:px-4 md:last:pr-0">
+            <p className="text-xs leading-4 text-white/60 md:text-[11px]">
               {t("obligatoryAndGoals")}
             </p>
-            <p className="mt-1 text-lg font-semibold">
+            <p className="whitespace-nowrap text-lg font-semibold">
               {formatCurrency(obligatoryAndGoals)}
             </p>
           </div>
-          <div className="px-2">
-            <p className="text-[11px] leading-4 text-white/60 sm:text-xs">
+          <div className="flex items-center justify-between gap-3 md:block md:px-4 md:last:pr-0">
+            <p className="text-xs leading-4 text-white/60 md:text-[11px]">
               {t("currentExpenses")}
             </p>
-            <p className="mt-1 text-lg font-semibold text-[#F5A25D]">
+            <p className="whitespace-nowrap text-lg font-semibold text-[#F5A25D]">
               {formatCurrency(currentExpenses)}
             </p>
           </div>
@@ -312,7 +356,7 @@ export function DailyLimitCard({
             </button>
           </div>
 
-          <div className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-[150px_minmax(0,1fr)_minmax(180px,220px)_auto] lg:items-end">
+          <div className="mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-[150px_minmax(0,1fr)_minmax(180px,220px)_auto] lg:items-start">
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 {t("amountLabel")}
@@ -360,7 +404,7 @@ export function DailyLimitCard({
             <Button
               type="submit"
               disabled={pending || (operationType === "expense" && !budgetId)}
-              className={`h-11 w-full px-6 lg:w-auto ${
+              className={`h-11 w-full px-6 lg:w-auto lg:self-end ${
                 operationType === "income"
                   ? "!bg-[#F5C542] !text-[#2D2A26] hover:!bg-[#efbe2f]"
                   : "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -385,6 +429,14 @@ export function DailyLimitCard({
             />
           ) : null}
         </form>
+
+        <IncomeDestinationModal
+          open={isIncomeDestinationOpen}
+          onOpenChange={setIsIncomeDestinationOpen}
+          amount={Number(amount) || 0}
+          pending={createIncome.isPending}
+          onSelect={handleIncomeDestination}
+        />
       </div>
 
       {isMobile ? (

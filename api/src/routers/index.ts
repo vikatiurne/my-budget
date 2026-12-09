@@ -3,6 +3,7 @@ import budgetRouter from "./budget-router";
 import expenseRouter from "./expense-router";
 import travelCostRouter from "./travelcost-router";
 import incomeRouter from "./income-router";
+import savingsRouter from "./savings-router";
 import requireAuth from "../middleware/require-auth";
 
 const { Router } = require("express");
@@ -16,5 +17,6 @@ router.use("/expense", expenseRouter);
 router.use("/calculation", travelCostRouter);
 router.use("/income", incomeRouter);
 router.use("/incomes", incomeRouter);
+router.use("/savings", savingsRouter);
 
 export default router;

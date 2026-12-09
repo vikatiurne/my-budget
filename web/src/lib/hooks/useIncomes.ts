@@ -36,6 +36,7 @@ function invalidateIncomeQueries(
     queryClient.invalidateQueries({ queryKey: ["transactions"] }),
     queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
     queryClient.invalidateQueries({ queryKey: ["expense"] }),
+    queryClient.invalidateQueries({ queryKey: ["savings"] }),
   ]);
 }
 
@@ -54,9 +55,11 @@ export function useCreateIncome(month: string) {
         month: payload.month || month,
         date: payload.date ?? new Date().toISOString(),
       }),
-    onSuccess: async () => {
+    onSuccess: async (_data, variables) => {
       await invalidateIncomeQueries(queryClient);
-      toast.success(t("incomeAdded"));
+      toast.success(
+        variables.toSavings ? t("savingsIncomeAdded") : t("incomeAdded")
+      );
     },
     onError: (error) => {
       const message = error.response?.data?.message;

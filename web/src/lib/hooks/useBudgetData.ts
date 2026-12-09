@@ -52,16 +52,28 @@ function mapExpense(expense: IExpense & { createdAt?: string }): Transaction {
 
 function mapIncome(income: IncomeRecord): Transaction {
   const known = getIncomeCategoryByLabel(income.source);
+  const savingsFlow = income.savings_flow ?? null;
   return {
     id: income._id,
     type: "income",
     title: income.note || income.title,
-    category: known?.label ?? "Інше",
-    categoryId: known?.id ?? "other_income",
-    categoryIcon: known?.icon ?? "MoreHorizontal",
+    category:
+      savingsFlow === "withdrawal"
+        ? "Із заощаджень"
+        : savingsFlow === "deposit"
+          ? "Заощадження"
+          : known?.label ?? "Інше",
+    categoryId:
+      savingsFlow === "withdrawal"
+        ? "savings_withdrawal"
+        : savingsFlow === "deposit"
+          ? "savings_deposit"
+          : known?.id ?? "other_income",
+    categoryIcon: savingsFlow ? "PiggyBank" : known?.icon ?? "MoreHorizontal",
     amount: income.amount ?? income.price,
     date: income.date || income.createdAt || new Date().toISOString(),
     note: income.note,
+    savingsFlow,
   };
 }
 
@@ -133,7 +145,13 @@ export function useBudgetData() {
     const incomeRecordsTotal =
       dashboard.incomeRecordsTotal ??
       dashboard.incomeTotal ??
-      incomeRecords.reduce((sum, item) => sum + (item.amount ?? item.price), 0);
+      incomeRecords.reduce(
+        (sum, item) =>
+          item.savings_flow === "deposit"
+            ? sum
+            : sum + (item.amount ?? item.price),
+        0
+      );
     const totalIncome =
       dashboard.totalIncome ??
       dashboard.monthlyIncome ??
@@ -150,6 +168,15 @@ export function useBudgetData() {
         totalIncome - fixedExpenses - savingsGoal - travelGoal - currentExpenses
     );
     const dailyLimit = daysLeft > 0 ? Math.floor(freePool / daysLeft) : 0;
+    const savingsWithdrawnTotal =
+      dashboard.savingsWithdrawnTotal ??
+      incomeRecords.reduce(
+        (sum, item) =>
+          item.savings_flow === "withdrawal"
+            ? sum + (item.amount ?? item.price)
+            : sum,
+        0
+      );
     const transactions = expenses.map(mapExpense);
     const incomeTransactions = incomeRecords.map(mapIncome);
     const operations = [...transactions, ...incomeTransactions].sort(
@@ -166,6 +193,7 @@ export function useBudgetData() {
       travelGoal,
       currentExpenses,
       freePool,
+      savingsWithdrawnTotal,
       daysLeft,
       dailyLimit,
       month,

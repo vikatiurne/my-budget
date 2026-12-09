@@ -8,6 +8,7 @@ export interface Transaction {
   amount: number;
   date: string;
   note?: string;
+  savingsFlow?: "deposit" | "withdrawal" | null;
 }
 
 export interface DailyChartPoint {
@@ -25,6 +26,7 @@ export interface BudgetData {
   travelGoal: number;
   currentExpenses: number;
   freePool: number;
+  savingsWithdrawnTotal: number;
   daysLeft: number;
   dailyLimit: number;
   month: string;

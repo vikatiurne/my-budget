@@ -152,13 +152,12 @@
     },
     "additionalSettings": "Additional settings",
     "expenseSettingsTitle": "Expense settings",
+    "close": "Close",
     "quantity": "Quantity (pcs)",
     "dailyExpense": "Daily expense",
     "dailyExpenseHint": "This amount is spent every day",
     "daysCountLabel": "Number of days",
     "daysCountHint": "Quantity of days",
-    "forWhom": "For whom",
-    "forOnePerson": "For one person",
     "apply": "Apply",
     "cancel": "Cancel",
     "qtyBadge": "{count} pcs",
@@ -350,7 +349,8 @@
     "obligatoryAmountPlaceholder": "Amount, ₴",
     "obligatoryAdd": "Add",
     "obligatoryCancel": "Cancel",
-    "obligatoryTotal": "Obligatory expenses (total)"
+    "obligatoryTotal": "Obligatory expenses (total)",
+    "savingsHint": "This amount will be added to the savings wallet as soon as the budget is saved."
   },
   "Auth": {
     "placeholderName": "Your name...",
@@ -610,7 +610,18 @@
       "incomeCategory": "Income source",
       "saving": "Saving...",
       "addIncome": "+ Add income",
-      "addExpense": "Add"
+      "addExpense": "Add",
+      "savingsWithdrawn": "From savings to budget: +{amount}"
+    },
+    "incomeDestination": {
+      "title": "Where should the income go?",
+      "description": "Choose where to save this amount.",
+      "amountLabel": "Income amount",
+      "toBudget": "To budget",
+      "toBudgetHint": "Increases the daily limit",
+      "toSavings": "To savings",
+      "toSavingsHint": "Stored as savings",
+      "cancel": "Cancel"
     },
     "picker": {
       "empty": "Not selected",
@@ -686,7 +697,8 @@
       "incomeAdded": "Income added",
       "incomeAddError": "Could not add the income",
       "incomeDeleted": "Income deleted",
-      "incomeDeleteError": "Could not delete the income"
+      "incomeDeleteError": "Could not delete the income",
+      "savingsIncomeAdded": "Income added to the savings wallet"
     },
     "categories": {
       "groceries": "Groceries",
@@ -724,7 +736,34 @@
       "business": "Business",
       "cashback": "Cashback",
       "refund": "Refund",
-      "other_income": "Other"
+      "other_income": "Other",
+      "savings_deposit": "Savings",
+      "savings_withdrawal": "From savings"
+    },
+    "savings": {
+      "cardTitle": "Savings wallet",
+      "cardHint": "Tap to withdraw or top up",
+      "manage": "Manage",
+      "close": "Close",
+      "dialogTitle": "Savings wallet",
+      "available": "Available: {amount}",
+      "tabWithdraw": "Withdraw to budget",
+      "tabDeposit": "Deposit / Set",
+      "withdrawDescription": "Available: {amount}. The money is credited as income and increases the daily limit.",
+      "all": "All",
+      "withdrawAmountLabel": "Withdrawal amount, ₴",
+      "withdrawButton": "Withdraw",
+      "processing": "Processing...",
+      "depositDescription": "Enter your existing savings amount or top up the wallet directly (it does not affect this month’s income).",
+      "depositAmountLabel": "Amount, ₴",
+      "addButton": "+ Add",
+      "setExactButton": "Set as exact wallet balance",
+      "toasts": {
+        "updated": "Savings wallet updated",
+        "withdrawn": "Money withdrawn to budget",
+        "updateError": "Could not update the savings wallet",
+        "withdrawError": "Could not withdraw money"
+      }
     }
   }
 }

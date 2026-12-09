@@ -9,6 +9,7 @@ export interface IIncome extends Document {
   note?: string;
   month?: string;
   date?: Date;
+  savings_flow?: "deposit" | "withdrawal" | null;
   createdAt: Date;
 }
 
@@ -22,6 +23,11 @@ const IncomeSchema: Schema = new Schema(
     note: { type: String },
     month: { type: String },
     date: { type: Date },
+    savings_flow: {
+      type: String,
+      enum: ["deposit", "withdrawal", null],
+      default: null,
+    },
   },
   { timestamps: true }
 );

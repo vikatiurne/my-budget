@@ -23,6 +23,7 @@ export interface Income {
   note?: string;
   month?: string;
   date?: string | Date;
+  savings_flow?: "deposit" | "withdrawal" | null;
   createdAt?: string;
 }
 
@@ -36,6 +37,7 @@ export interface IncomeRecord {
   note?: string;
   month?: string;
   date?: string;
+  savings_flow?: "deposit" | "withdrawal" | null;
   createdAt?: string;
 }
 
@@ -46,6 +48,21 @@ export interface CreateIncomePayload {
   month: string;
   date?: string;
   budget_id?: string;
+  toSavings?: boolean;
+}
+
+export interface SavingsWallet {
+  balance: number;
+}
+
+export interface SavingsDepositPayload {
+  amount: number;
+  type: "add" | "set";
+}
+
+export interface SavingsWithdrawPayload {
+  amount: number;
+  month: string;
 }
 export interface IObligatoryExpense {
   name: string;
@@ -100,6 +117,7 @@ export interface IMonthlyDashboardSummary {
   travelGoal: number;
   expenseTotal: number;
   freePool?: number;
+  savingsWithdrawnTotal?: number;
   recentTransactions: IDashboardTransaction[];
 }
 

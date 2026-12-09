@@ -11,6 +11,9 @@ import {
   CreateIncomePayload,
   IMonthlyDashboardSummary,
   ISaveTravelPayload,
+  SavingsWallet,
+  SavingsDepositPayload,
+  SavingsWithdrawPayload,
 } from "@/types/types";
 import axios from "axios";
 
@@ -134,6 +137,26 @@ export const deleteIncomeRecord = async (
   id: string
 ): Promise<{ id: string; budgetId: string }> => {
   const res = await api.delete(`/incomes/${id}`);
+  return res.data;
+};
+
+//savings
+export const getSavingsWallet = async (): Promise<SavingsWallet> => {
+  const res = await api.get("/savings");
+  return res.data;
+};
+
+export const depositSavings = async (
+  data: SavingsDepositPayload
+): Promise<SavingsWallet> => {
+  const res = await api.post("/savings/deposit", data);
+  return res.data;
+};
+
+export const withdrawSavings = async (
+  data: SavingsWithdrawPayload
+): Promise<SavingsWallet> => {
+  const res = await api.post("/savings/withdraw", data);
   return res.data;
 };
 

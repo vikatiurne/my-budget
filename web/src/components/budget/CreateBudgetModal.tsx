@@ -293,6 +293,7 @@ export function CreateBudgetModal({
         queryClient.invalidateQueries({ queryKey: ["budget"] }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: ["budgets"] }),
+        queryClient.invalidateQueries({ queryKey: ["savings"] }),
       ]);
       onOpenChange(false);
     } catch (error) {
@@ -401,6 +402,9 @@ export function CreateBudgetModal({
                 placeholder={t("savingsPlaceholder")}
                 className="h-9 py-2"
               />
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                {t("savingsHint")}
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

@@ -76,6 +76,7 @@ export function BudgetDashboard() {
               savingsGoal={data.savingsGoal}
               travelGoal={data.travelGoal}
               currentExpenses={data.currentExpenses}
+              savingsWithdrawnTotal={data.savingsWithdrawnTotal}
             />
 
             <AnalyticsTabs
