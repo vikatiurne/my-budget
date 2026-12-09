@@ -59,22 +59,22 @@ export function AnalyticsTabs({
             <p className="mt-1 text-sm text-muted-foreground">{active.subtitle}</p>
           </div>
           <Tabs value={tab} onValueChange={setTab} className="w-full xl:w-auto">
-            <TabsList className="grid! w-full grid-cols-2 gap-1! rounded-2xl bg-muted/70 p-1 xl:flex! xl:w-auto xl:rounded-full">
+            <TabsList className="grid! w-full grid-cols-3 gap-1! rounded-2xl bg-muted/70 p-1 xl:flex! xl:w-auto xl:flex-nowrap! xl:rounded-full">
               <TabsTrigger
                 value="rhythm"
-                className="w-full justify-center px-3! text-xs! xl:px-4! xl:text-sm! data-[state=active]:shadow-none"
+                className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm! data-[state=active]:shadow-none"
               >
                 Ритм по днях
               </TabsTrigger>
               <TabsTrigger
                 value="cascade"
-                className="w-full justify-center px-3! text-xs! xl:px-4! xl:text-sm!"
+                className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm!"
               >
                 Каскад балансу
               </TabsTrigger>
               <TabsTrigger
                 value="categories"
-                className="col-span-2 w-full justify-center px-3! text-xs! xl:col-span-1 xl:px-4! xl:text-sm!"
+                className="w-full justify-center whitespace-normal! px-1.5! text-[11px]! leading-tight xl:w-auto! xl:whitespace-nowrap! xl:px-4! xl:text-sm!"
               >
                 Вплив категорій
               </TabsTrigger>
@@ -94,6 +94,7 @@ export function AnalyticsTabs({
             onCategoryClick={onCategorySelect}
             monthlyIncome={data.monthlyIncome}
             fixedExpenses={data.fixedExpenses}
+            savingsGoal={data.savingsGoal}
             travelGoal={data.travelGoal}
           />
         )}

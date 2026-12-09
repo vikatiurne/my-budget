@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -39,6 +40,7 @@ export function useTravelCalculator() {
   const { isAuth, userId } = useAuthContext();
   const locale = useLocale();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const [tripTitle, setTripTitle] = useState("");
   const [days, setDays] = useState(5);
@@ -591,15 +593,17 @@ export function useTravelCalculator() {
     }
 
     const title = tripTitle.trim() || t("untitledTrip");
+    const personalTotal = Math.round(perPersonUAH);
     setIsSaving(true);
     try {
-      await saveTravel({
+      const savedTrips = await saveTravel({
         title,
         travelers,
         days,
         currency: displayCurrency,
         total_amount: Math.round(total),
         total: Math.round(totalUAH),
+        personal_total: personalTotal,
         expenses: expenses.map((expense) => ({
           id: expense.id,
           title: expense.title,
@@ -613,13 +617,20 @@ export function useTravelCalculator() {
         })),
       });
 
+      queryClient.setQueryData(["calculations", userId], savedTrips);
+      void queryClient.invalidateQueries({
+        queryKey: ["calculations", userId],
+      });
+
       try {
         await createBudget({
           name: title,
-          budget: Math.round(totalUAH),
+          budget: personalTotal,
           date: currentMonthYear(),
           user_id: userId,
         });
+        void queryClient.invalidateQueries({ queryKey: ["budgets"] });
+        void queryClient.invalidateQueries({ queryKey: ["budget"] });
       } catch {
         // listing budget is best-effort; the trip itself is already saved
       }

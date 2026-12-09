@@ -8,7 +8,7 @@ interface BalanceCascadeProps {
 }
 
 export function BalanceCascade({ data }: BalanceCascadeProps) {
-  const max = data.monthlyIncome;
+  const max = data.monthlyIncome || 1;
 
   const rows = [
     {
@@ -24,6 +24,14 @@ export function BalanceCascade({ data }: BalanceCascadeProps) {
       amount: data.fixedExpenses,
       value: (data.fixedExpenses / max) * 100,
       color: "bg-[#C9C2B6]",
+      amountClass: "text-muted-foreground",
+      prefix: "-",
+    },
+    {
+      label: "Накопичення",
+      amount: data.savingsGoal,
+      value: (data.savingsGoal / max) * 100,
+      color: "bg-[#6F927F]",
       amountClass: "text-muted-foreground",
       prefix: "-",
     },

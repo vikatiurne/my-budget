@@ -20,6 +20,7 @@ export interface ITravelCosts extends Document {
   days?: number;
   currency?: string;
   total_amount?: number;
+  personal_total?: number;
   expenses?: ITravelExpense[];
   accommodationCost: number;
   transportCost: number;
@@ -41,6 +42,7 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
   days: { type: Number },
   currency: { type: String },
   total_amount: { type: Number },
+  personal_total: { type: Number },
   expenses: [
     {
       id: { type: String },
