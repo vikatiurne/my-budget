@@ -51,7 +51,7 @@ const Header = ({ locale }: { locale: string }) => {
   const links = isAuth
     ? [
         { href: `/${locale}`, label: tbg("home") },
-        { href: `/${locale}/budgetlist`, label: tbg("budgetList") },
+        { href: `/${locale}/budgets`, label: tbg("budgetList") },
         { href: `/${locale}/trips`, label: thome("trips") },
         { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]
@@ -60,9 +60,9 @@ const Header = ({ locale }: { locale: string }) => {
   const mobileLinks: MobileNavLink[] = isAuth
     ? [
         { href: `/${locale}`, label: tbg("home") },
-        { href: `/${locale}/calculator`, label: thome("tripCalculator") },
-        { href: `/${locale}/budgetlist`, label: th("dashboard") },
+        { href: `/${locale}/budgets`, label: tbg("budgetList") },
         { href: `/${locale}/trips`, label: thome("trips") },
+        { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]
     : [
         { href: `/${locale}`, label: tbg("home") },
@@ -99,14 +99,14 @@ const Header = ({ locale }: { locale: string }) => {
               className="h-10 w-10 cursor-pointer"
               title="home"
             />
-            <span className="hidden text-base font-bold tracking-tight text-foreground md:inline">
+            <span className="hidden text-base font-bold tracking-tight text-foreground lg:inline">
               {thome("eyebrow")}
             </span>
           </Link>
 
           <nav
             aria-label="Main navigation"
-            className="hidden items-center rounded-full bg-muted/50 p-1 md:flex"
+            className="hidden items-center rounded-full bg-muted/50 p-1 lg:flex"
           >
             {links.map((link) => (
               <Link
@@ -123,7 +123,7 @@ const Header = ({ locale }: { locale: string }) => {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <LanguageSwitcher onchange={handleLanguageChange} locale={locale} />
             {!isLoading &&
               (isAuth ? (

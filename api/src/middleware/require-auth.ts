@@ -9,12 +9,21 @@ const requireAuth = async (
   try {
     const token = getSessionToken(req);
     if (!token) {
+      console.warn("[requireAuth] missing session token", {
+        method: req.method,
+        path: req.originalUrl,
+        hasCookieHeader: Boolean(req.headers.cookie),
+      });
       res.status(401).json({ message: "Authentication required" });
       return;
     }
 
     const session = await findSession(token);
     if (!session) {
+      console.warn("[requireAuth] invalid/expired session", {
+        method: req.method,
+        path: req.originalUrl,
+      });
       res.status(401).json({ message: "Authentication required" });
       return;
     }

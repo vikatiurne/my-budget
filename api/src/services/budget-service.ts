@@ -257,6 +257,23 @@ class BudgetService {
     }
   };
 
+  updateBudgetDetails = async (
+    budgetId: string,
+    userId: string,
+    data: Partial<IBudget>
+  ): Promise<IBudget | null | undefined> => {
+    try {
+      const updated = await Budget.findOneAndUpdate(
+        { _id: budgetId, user_id: userId },
+        { $set: data },
+        { new: true }
+      );
+      return updated;
+    } catch (error: any) {
+      throw error;
+    }
+  };
+
   deleteBudget = async (
     budgetId: string,
     userId: string
@@ -270,6 +287,76 @@ class BudgetService {
     } catch (error: any) {
       throw error;
     }
+  };
+
+  duplicateBudget = async (
+    budgetId: string,
+    userId: string,
+    target?: { targetMonth?: number | string; targetYear?: number | string }
+  ): Promise<IBudget | null | undefined> => {
+    const source = await Budget.findOne({ _id: budgetId, user_id: userId });
+    if (!source) return null;
+
+    const [yearStr, monthStr] = (source.month || `${source.date?.year}-${String(source.date?.mounth).padStart(2, "0")}`).split("-");
+    const base = new Date(Number(yearStr), Number(monthStr) - 1, 1);
+
+    let candidate: Date;
+    const hasTarget = target?.targetMonth !== undefined && target?.targetYear !== undefined &&
+      String(target.targetMonth) !== "" && String(target.targetYear) !== "";
+
+    if (hasTarget) {
+      candidate = new Date(Number(target!.targetYear), Number(target!.targetMonth) - 1, 1);
+    } else {
+      candidate = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+    }
+
+    const makeCopy = async (d: Date) => {
+      const y = String(d.getFullYear());
+      const m = String(d.getMonth() + 1);
+      const mm = m.padStart(2, "0");
+      const name = `monthly budget:${m}_${y}`;
+      const exists = await Budget.findOne({ user_id: userId, name });
+      if (exists) {
+        const err = new Error("Budget for this month already exists") as Error & { status?: number };
+        err.status = 409;
+        throw err;
+      }
+      const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      const freePool = source.free_pool ?? source.budget ?? 0;
+      const copy = new Budget({
+        name,
+        budget: Math.round(freePool),
+        month: `${y}-${mm}`,
+        income: source.income ?? source.monthly_income ?? 0,
+        monthly_income: source.monthly_income ?? source.income ?? 0,
+        obligatory_expenses: source.obligatory_expenses ?? [],
+        fixed_expenses: source.fixed_expenses ?? 0,
+        savings_goal: source.savings_goal ?? 0,
+        travel_goal: source.travel_goal ?? 0,
+        free_pool: Math.round(freePool),
+        daily_limit: daysInMonth > 0 ? Math.floor(freePool / daysInMonth) : 0,
+        user_id: userId,
+        date: { mounth: m, year: y },
+      });
+      await copy.save();
+      return copy;
+    };
+
+    if (hasTarget) {
+      return makeCopy(candidate);
+    }
+
+    for (let i = 0; i < 120; i++) {
+      const y = String(candidate.getFullYear());
+      const m = String(candidate.getMonth() + 1);
+      const name = `monthly budget:${m}_${y}`;
+      const exists = await Budget.findOne({ user_id: userId, name });
+      if (!exists) {
+        return makeCopy(candidate);
+      }
+      candidate = new Date(candidate.getFullYear(), candidate.getMonth() + 1, 1);
+    }
+    return null;
   };
 }
 

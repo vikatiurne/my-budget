@@ -20,7 +20,7 @@ const Navbar: React.FC<NavbarProps> = ({ locale }) => {
   const links = isAuth
     ? [
         { href: `/${locale}`, label: tbg("home") },
-        { href: `/${locale}/budgetlist`, label: tbg("budgetList") },
+        { href: `/${locale}/budgets`, label: tbg("budgetList") },
         { href: `/${locale}/trips`, label: thome("trips") },
         { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]

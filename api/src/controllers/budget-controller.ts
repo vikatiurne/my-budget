@@ -130,6 +130,24 @@ class BudgetController {
     }
   };
 
+  updateBudgetDetails = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { budgetId } = req.params;
+      const updated = await budgetService.updateBudgetDetails(
+        budgetId,
+        res.locals.userId,
+        req.body
+      );
+      return res.status(200).json(updated);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   deleteBudget = async (
     req: Request,
     res: Response,
@@ -143,6 +161,33 @@ class BudgetController {
       );
       return res.status(204).json(deleted);
     } catch (error) {
+      next(error);
+    }
+  };
+
+  duplicateBudget = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { budgetId } = req.params;
+      const { targetMonth, targetYear } = (req.body ?? {}) as {
+        targetMonth?: number | string;
+        targetYear?: number | string;
+      };
+      const copy = await budgetService.duplicateBudget(
+        budgetId,
+        res.locals.userId,
+        { targetMonth, targetYear }
+      );
+      if (!copy) return res.status(404).json({ message: "Budget not found" });
+      return res.status(201).json(copy);
+    } catch (error: unknown) {
+      const status = (error as { status?: number })?.status;
+      if (status === 409) {
+        return res.status(409).json({ message: "Budget for this month already exists" });
+      }
       next(error);
     }
   };

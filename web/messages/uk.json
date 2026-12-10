@@ -152,7 +152,6 @@
     },
     "additionalSettings": "Додаткові налаштування",
     "expenseSettingsTitle": "Налаштування витрати",
-    "close": "Закрити",
     "quantity": "Кількість (шт.)",
     "dailyExpense": "Щоденна витрата",
     "dailyExpenseHint": "Ця сума витрачається щодня",
@@ -565,7 +564,8 @@
       "title": "Бюджет на {month} {year}",
       "summary": "Дохід {income} • Обов'язкові {fixed} • Накопичення {savings} • Ціль подорожі {travel}",
       "showData": "Показати дані",
-      "showEmpty": "Показати порожній стан"
+      "showEmpty": "Показати порожній стан",
+      "allBudgets": "Переглянути всі бюджети"
     },
     "empty": {
       "title": "Бюджет ще не налаштовано",
@@ -689,7 +689,13 @@
       "deleteIncome": "Видалити дохід",
       "deleteExpense": "Видалити витрату",
       "today": "Сьогодні",
-      "yesterday": "Вчора"
+      "yesterday": "Вчора",
+      "showAll": "Показати всі операції",
+      "page": "Сторінка {page} з {total}",
+      "prev": "Назад",
+      "next": "Вперед",
+      "allOperationsTitle": "Усі операції",
+      "backToDashboard": "Назад на дашборд"
     },
     "toasts": {
       "expenseAdded": "Витрату додано",
@@ -766,6 +772,67 @@
         "updateError": "Не вдалося оновити банку",
         "withdrawError": "Не вдалося вивести гроші"
       }
+    }
+  },
+  "BudgetsPage": {
+    "title": "Мої бюджети",
+    "newBudget": "Новий бюджет",
+    "filters": {
+      "3m": "3 місяці",
+      "6m": "6 місяців",
+      "year": "Рік",
+      "all": "Усі"
+    },
+    "table": {
+      "month": "Місяць",
+      "income": "Дохід",
+      "obligatoryAndGoal": "Обов'язк. + Ціль",
+      "freePool": "Вільний залишок",
+      "dailyLimit": "Ліміт / день",
+      "daysInPeriod": "{count, plural, one {# день у періоді} few {# дні в періоді} many {# днів у періоді} other {# днів у періоді}}",
+      "current": "Поточний",
+      "empty": "Немає бюджетів за цей період. Створіть новий бюджет",
+      "loadMore": "Завантажити ще"
+    },
+    "inspector": {
+      "eyebrow": "Інспектор бюджету",
+      "daysInPeriod": "{count, plural, one {# день у періоді} few {# дні в періоді} many {# днів у періоді} other {# днів у періоді}}",
+      "dailyLimitLabel": "Денний ліміт",
+      "income": "Дохід",
+      "freePool": "Вільний залишок",
+      "obligatory": "Обов'язкові витрати",
+      "travelGoal": "Ціль на подорожі",
+      "distribution": "Структура витрат",
+      "savings": "Заощадження",
+      "obligatoryList": "Обов'язкові витрати",
+      "edit": "Редагувати бюджет",
+      "duplicate": "Дублювати",
+      "delete": "Видалити",
+      "deleteConfirm": "Видалити цей бюджет? Цю дію не можна скасувати.",
+      "deleteError": "Не вдалося видалити бюджет.",
+      "duplicateError": "Не вдалося дублювати бюджет. Спробуйте пізніше.",
+      "noSelection": "Оберіть бюджет у таблиці, щоб переглянути деталі.",
+      "editTitle": "Редагування бюджету",
+      "editDescription": "Оновіть дані бюджету — денний ліміт перераховується автоматично.",
+      "saveChanges": "Зберегти зміни",
+      "saved": "Бюджет оновлено",
+      "saveError": "Не вдалося оновити бюджет.",
+      "duplicateTitle": "Дублювати бюджет",
+      "duplicateDescription": "Оберіть місяць, з якого потрібно взяти дані. Копію буде створено на наступний вільний місяць після нього.",
+      "duplicateConfirm": "Створити копію",
+      "duplicated": "Бюджет скопійовано",
+      "monthLabel": "Місяць",
+      "yearLabel": "Рік",
+      "cancel": "Скасувати",
+      "duplicateExists": "Бюджет на цей місяць вже існує. Оберіть інший.",
+      "duplicateNoFreeMonths": "Немає вільних місяців для копіювання.",
+      "deleteTitle": "Видалити бюджет?",
+      "deleteDescription": "Бюджет на {month} буде видалено назавжди. Цю дію не можна скасувати.",
+      "deleted": "Бюджет видалено",
+      "sourceMonthLabel": "Взяти дані з",
+      "sourceMonthPlaceholder": "Оберіть місяць-джерело",
+      "duplicateWillCreate": "Буде створено копію на:",
+      "duplicateTargetOccupied": "Бюджет на {month} вже існує. Оберіть інший місяць-джерело."
     }
   }
 }

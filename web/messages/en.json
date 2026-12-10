@@ -152,7 +152,6 @@
     },
     "additionalSettings": "Additional settings",
     "expenseSettingsTitle": "Expense settings",
-    "close": "Close",
     "quantity": "Quantity (pcs)",
     "dailyExpense": "Daily expense",
     "dailyExpenseHint": "This amount is spent every day",
@@ -563,7 +562,8 @@
       "title": "Budget for {month} {year}",
       "summary": "Income {income} • Fixed {fixed} • Savings {savings} • Travel goal {travel}",
       "showData": "Show data",
-      "showEmpty": "Show empty state"
+      "showEmpty": "Show empty state",
+      "allBudgets": "View all budgets"
     },
     "empty": {
       "title": "Budget is not set up yet",
@@ -687,7 +687,13 @@
       "deleteIncome": "Delete income",
       "deleteExpense": "Delete expense",
       "today": "Today",
-      "yesterday": "Yesterday"
+      "yesterday": "Yesterday",
+      "showAll": "Show all operations",
+      "page": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next",
+      "allOperationsTitle": "All operations",
+      "backToDashboard": "Back to dashboard"
     },
     "toasts": {
       "expenseAdded": "Expense added",
@@ -764,6 +770,67 @@
         "updateError": "Could not update the savings wallet",
         "withdrawError": "Could not withdraw money"
       }
+    }
+  },
+  "BudgetsPage": {
+    "title": "My budgets",
+    "newBudget": "New budget",
+    "filters": {
+      "3m": "3 months",
+      "6m": "6 months",
+      "year": "Year",
+      "all": "All"
+    },
+    "table": {
+      "month": "Month",
+      "income": "Income",
+      "obligatoryAndGoal": "Obligatory + goal",
+      "freePool": "Free pool",
+      "dailyLimit": "Limit / day",
+      "daysInPeriod": "{count, plural, one {# day in period} other {# days in period}}",
+      "current": "Current",
+      "empty": "No budgets for this period. Create a new budget",
+      "loadMore": "Load more"
+    },
+    "inspector": {
+      "eyebrow": "Budget inspector",
+      "daysInPeriod": "{count, plural, one {# day in period} other {# days in period}}",
+      "dailyLimitLabel": "Daily limit",
+      "income": "Income",
+      "freePool": "Free pool",
+      "obligatory": "Obligatory expenses",
+      "travelGoal": "Travel goal",
+      "distribution": "Spending structure",
+      "savings": "Savings",
+      "obligatoryList": "Obligatory expenses",
+      "edit": "Edit budget",
+      "duplicate": "Duplicate",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this budget? This action cannot be undone.",
+      "deleteError": "Could not delete budget.",
+      "duplicateError": "Could not duplicate budget. Try again later.",
+      "noSelection": "Select a budget in the table to view details.",
+      "editTitle": "Edit budget",
+      "editDescription": "Update budget details — daily limit is recalculated automatically.",
+      "saveChanges": "Save changes",
+      "saved": "Budget updated",
+      "saveError": "Could not update budget.",
+      "duplicateTitle": "Duplicate budget",
+      "duplicateDescription": "Choose the month to copy data from. A copy will be created for the next month after it.",
+      "duplicateConfirm": "Create copy",
+      "duplicated": "Budget duplicated",
+      "monthLabel": "Month",
+      "yearLabel": "Year",
+      "cancel": "Cancel",
+      "duplicateExists": "A budget for this month already exists. Choose another one.",
+      "duplicateNoFreeMonths": "No free months available for duplication.",
+      "deleteTitle": "Delete budget?",
+      "deleteDescription": "The budget for {month} will be permanently deleted. This action cannot be undone.",
+      "deleted": "Budget deleted",
+      "sourceMonthLabel": "Take data from",
+      "sourceMonthPlaceholder": "Choose source month",
+      "duplicateWillCreate": "A copy will be created for:",
+      "duplicateTargetOccupied": "A budget for {month} already exists. Choose another source month."
     }
   }
 }
