@@ -19,4 +19,6 @@ router.use("/income", incomeRouter);
 router.use("/incomes", incomeRouter);
 router.use("/savings", savingsRouter);
 
+console.log("Budget routes registered: /api/budget/* (updateBudgetDetails, duplicateBudget, ...)");
+
 export default router;

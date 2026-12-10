@@ -1,9 +1,11 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { formatCurrency } from "@/lib/format";
 import { getMonthName } from "@/utils/date";
-import { Switch } from "@/components/UI/switch";
+
 
 interface HeaderProps {
   monthlyIncome: number;
@@ -11,8 +13,6 @@ interface HeaderProps {
   savingsGoal: number;
   travelGoal: number;
   month: string;
-  showEmpty: boolean;
-  onToggleEmpty: (value: boolean) => void;
 }
 
 export function DashboardHeader({
@@ -21,8 +21,6 @@ export function DashboardHeader({
   savingsGoal,
   travelGoal,
   month,
-  showEmpty,
-  onToggleEmpty,
 }: HeaderProps) {
   const t = useTranslations("Dashboard.header");
   const locale = useLocale();
@@ -44,12 +42,13 @@ export function DashboardHeader({
           })}
         </p>
       </div>
-      <label className="flex items-center gap-3 self-start rounded-full border border-border bg-white/70 px-4 py-2.5 text-sm text-foreground shadow-sm">
-        <span className="whitespace-nowrap text-muted-foreground">
-          {showEmpty ? t("showData") : t("showEmpty")}
-        </span>
-        <Switch checked={showEmpty} onCheckedChange={onToggleEmpty} />
-      </label>
+      <Link
+        href="/budgets"
+        className="inline-flex h-11 items-center justify-center gap-2 self-start rounded-full border border-primary/25 bg-white px-5 py-2 text-sm font-medium text-primary transition hover:bg-primary/5"
+      >
+        {t("allBudgets")}
+        <ArrowRight className="h-4 w-4" />
+      </Link>
     </header>
   );
 }

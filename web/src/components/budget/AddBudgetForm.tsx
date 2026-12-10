@@ -70,7 +70,7 @@ const AddBudgetForm: React.FC = () => {
     });
     reset();
     setShowForm(null);
-    router.push("/budgetlist");
+    router.push("/budgets");
   };
 
   const { tbg, tm, ti, tb } = useAppTranslation();

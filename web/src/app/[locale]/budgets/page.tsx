@@ -1,5 +1,5 @@
-import BudgetsList from "@/components/budget/BudgetsList";
+import { BudgetsPage } from "@/components/budget/BudgetsPage";
 
-const page = () => <BudgetsList kind="monthly" />;
-
-export default page;
+export default function Page() {
+  return <BudgetsPage />;
+}

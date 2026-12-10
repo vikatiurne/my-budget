@@ -20,7 +20,7 @@ import { Tooltip } from "@/components/UI/tooltip";
 import { ObligatoryExpensesSelect } from "@/components/budget/ObligatoryExpensesSelect";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { usePreviousBudgetQuery } from "@/hooks/usePreviousBudgetQuery";
-import { createBudget } from "@/utils/api";
+import { createBudget, updateBudgetDetails } from "@/utils/api";
 import { currentMonthYear } from "@/utils/currentMonthYear";
 import {
   getDaysLeftInMonth,
@@ -41,6 +41,8 @@ interface CreateBudgetModalProps {
   onOpenChange: (open: boolean) => void;
   preset: BudgetPreset;
   savedTrips: ICalculationInfo[];
+  mode?: "create" | "edit";
+  budgetData?: IBudgetUpdate | null;
 }
 
 interface BudgetFormValues {
@@ -120,12 +122,16 @@ export function CreateBudgetModal({
   onOpenChange,
   preset,
   savedTrips,
+  mode = "create",
+  budgetData = null,
 }: CreateBudgetModalProps) {
   const t = useTranslations("HomeEmpty");
+  const tInspector = useTranslations("BudgetsPage.inspector");
   const locale = useLocale();
   const { userId } = useAuthContext();
   const queryClient = useQueryClient();
   const wasOpen = useRef(false);
+  const isEdit = mode === "edit" && Boolean(budgetData);
   const previousBudgetQuery = usePreviousBudgetQuery(open);
   const previousBudget = previousBudgetQuery.data?.[0] ?? null;
   const isPreviousBudgetLoading = previousBudgetQuery.isFetching;
@@ -139,11 +145,20 @@ export function CreateBudgetModal({
   const [selectedTrip, setSelectedTrip] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
-  const current = currentMonthYear();
+  const budgetMonth = budgetData?.date?.mounth ?? budgetData?.month?.split("-")[1] ?? currentMonthYear().mounth;
+  const budgetYear = budgetData?.date?.year ?? budgetData?.month?.split("-")[0] ?? currentMonthYear().year;
+  const current = isEdit ? { mounth: String(budgetMonth), year: String(budgetYear) } : currentMonthYear();
   const monthIndex = Number(current.mounth) - 1;
   const monthName = getMonthName(monthIndex, locale);
   const monthGenitive = getMonthName(monthIndex, locale, "genitive");
-  const daysLeft = getDaysLeftInMonth();
+  const daysLeft = (() => {
+    if (!isEdit) return getDaysLeftInMonth();
+    const y = Number(current.year);
+    const m = Number(current.mounth);
+    const now = new Date();
+    if (y === now.getFullYear() && m === now.getMonth() + 1) return getDaysLeftInMonth(now);
+    return new Date(y, m, 0).getDate();
+  })();
   const previousMonth = getPreviousMonthYear();
   const previousMonthName = getMonthName(
     Number(previousMonth.mounth) - 1,
@@ -163,7 +178,7 @@ export function CreateBudgetModal({
   const travelValue = parseAmount(travelGoal);
   const freePool = incomeValue - obligatoryTotal - savingsValue - travelValue;
   const dailyLimit = daysLeft > 0 ? Math.floor(freePool / daysLeft) : 0;
-  const canSave = incomeValue > 0 && Boolean(userId) && !isSaving;
+  const canSave = incomeValue > 0 && (isEdit ? Boolean(budgetData?._id) : Boolean(userId)) && !isSaving;
 
   const applyValues = useCallback((values: BudgetFormValues) => {
     setIncome(values.income ? String(Math.round(values.income)) : "");
@@ -217,9 +232,27 @@ export function CreateBudgetModal({
     }
 
     if (wasOpen.current) return;
-    if (preset === "november" && isPreviousBudgetLoading) return;
+    if (!isEdit && preset === "november" && isPreviousBudgetLoading) return;
 
     wasOpen.current = true;
+
+    if (isEdit && budgetData) {
+      const incomeVal =
+        budgetData.income && budgetData.income > 0
+          ? budgetData.income
+          : budgetData.monthly_income ?? 0;
+      applyValues({
+        income: incomeVal,
+        obligatory: budgetData.obligatory_expenses?.length
+          ? budgetData.obligatory_expenses
+          : budgetData.fixed_expenses
+            ? [{ name: t("legacyObligatoryName"), amount: budgetData.fixed_expenses }]
+            : [],
+        savings: budgetData.savings_goal ?? 0,
+        travel: budgetData.travel_goal ?? 0,
+      });
+      return;
+    }
 
     if (preset === "rule") {
       applyValues(
@@ -251,6 +284,8 @@ export function CreateBudgetModal({
     applyValues,
     fallbackObligatory,
     t,
+    isEdit,
+    budgetData,
   ]);
 
   function handleTripSelect(value: string) {
@@ -267,32 +302,39 @@ export function CreateBudgetModal({
     event.preventDefault();
     if (!canSave) return;
 
+    const payload = {
+      name: `monthly budget:${current.mounth}_${current.year}`,
+      budget: Math.round(freePool),
+      month: `${current.year}-${current.mounth.padStart(2, "0")}`,
+      income: Math.round(incomeValue),
+      monthly_income: Math.round(incomeValue),
+      obligatory_expenses: obligatoryExpenses.map((item) => ({
+        name: item.name,
+        amount: Math.round(item.amount),
+      })),
+      fixed_expenses: Math.round(obligatoryTotal),
+      savings_goal: Math.round(savingsValue),
+      travel_goal: Math.round(travelValue),
+      free_pool: Math.round(freePool),
+      daily_limit: dailyLimit,
+      date: current,
+      user_id: userId,
+    };
+
     setIsSaving(true);
     try {
-      await createBudget({
-        name: `monthly budget:${current.mounth}_${current.year}`,
-        budget: Math.round(freePool),
-        month: `${current.year}-${current.mounth.padStart(2, "0")}`,
-        income: Math.round(incomeValue),
-        monthly_income: Math.round(incomeValue),
-        obligatory_expenses: obligatoryExpenses.map((item) => ({
-          name: item.name,
-          amount: Math.round(item.amount),
-        })),
-        fixed_expenses: Math.round(obligatoryTotal),
-        savings_goal: Math.round(savingsValue),
-        travel_goal: Math.round(travelValue),
-        free_pool: Math.round(freePool),
-        daily_limit: dailyLimit,
-        date: current,
-        user_id: userId,
-      });
-
-      toast.success(t("success"));
+      if (isEdit && budgetData?._id) {
+        await updateBudgetDetails(budgetData._id, payload);
+        toast.success(tInspector("saved"));
+      } else {
+        await createBudget(payload);
+        toast.success(t("success"));
+      }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["budget"] }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: ["budgets"] }),
+        queryClient.invalidateQueries({ queryKey: ["budgetById"] }),
         queryClient.invalidateQueries({ queryKey: ["savings"] }),
       ]);
       onOpenChange(false);
@@ -301,7 +343,9 @@ export function CreateBudgetModal({
         error instanceof AxiosError &&
         typeof error.response?.data?.message === "string"
           ? error.response.data.message
-          : t("error");
+          : isEdit
+            ? tInspector("saveError")
+            : t("error");
       toast.error(message);
     } finally {
       setIsSaving(false);
@@ -333,36 +377,38 @@ export function CreateBudgetModal({
             })}
           </p>
           <DialogTitle className="mt-1 text-xl">
-            {t("modalTitle", { month: monthName, year: current.year })}
+            {isEdit ? tInspector("editTitle") : t("modalTitle", { month: monthName, year: current.year })}
           </DialogTitle>
           <DialogDescription className="mt-1 text-xs">
-            {t("modalDescription")}
+            {isEdit ? tInspector("editDescription") : t("modalDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 overflow-y-auto pr-1">
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="w-full"
-              onClick={clearFields}
-            >
-              {t("clearFields")}
-            </Button>
-            {!hasPreviousBudget && !isPreviousBudgetLoading ? (
-              <Tooltip
-                content={t("noPreviousMonthBudget")}
-                align="end"
-                wrapperClassName="cursor-not-allowed"
+          {!isEdit && (
+            <div className="mb-3 grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={clearFields}
               >
-                {previousMonthButton}
-              </Tooltip>
-            ) : (
-              previousMonthButton
-            )}
-          </div>
+                {t("clearFields")}
+              </Button>
+              {!hasPreviousBudget && !isPreviousBudgetLoading ? (
+                <Tooltip
+                  content={t("noPreviousMonthBudget")}
+                  align="end"
+                  wrapperClassName="cursor-not-allowed"
+                >
+                  {previousMonthButton}
+                </Tooltip>
+              ) : (
+                previousMonthButton
+              )}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
@@ -529,7 +575,7 @@ export function CreateBudgetModal({
                 disabled={!canSave}
                 className="h-10 sm:flex-1"
               >
-                {isSaving ? t("saving") : t("save")}
+                {isSaving ? t("saving") : isEdit ? tInspector("saveChanges") : t("save")}
               </Button>
             </div>
           </form>

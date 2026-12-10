@@ -52,7 +52,7 @@ export function MobileMenu({
           size="icon"
           aria-label={th("menu")}
           aria-expanded={open}
-          className="md:hidden"
+          className="lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </Button>

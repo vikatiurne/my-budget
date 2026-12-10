@@ -93,10 +93,26 @@ export const updateBudget = async (
   const res = await api.put(`/budget/updateBudget/${budgetId}`, { income });
   return res.data;
 };
+
+export const updateBudgetDetails = async (
+  budgetId: string,
+  data: Partial<IBudget>
+): Promise<IBudgetUpdate> => {
+  const res = await api.put(`/budget/updateBudgetDetails/${budgetId}`, data);
+  return res.data;
+};
 export const deleteBudget = async (
   budgetId: string
 ): Promise<IBudgetUpdate> => {
   const res = await api.delete(`/budget/deleteBudget/${budgetId}`);
+  return res.data;
+};
+
+export const duplicateBudget = async (
+  budgetId: string,
+  target?: { targetMonth: number; targetYear: number }
+): Promise<IBudgetUpdate> => {
+  const res = await api.post(`/budget/duplicateBudget/${budgetId}`, target ?? {});
   return res.data;
 };
 

@@ -95,7 +95,14 @@ export function DailyLimitCard({
     totalIncome > 0 ? Math.min(1, Math.max(0, freePool / totalIncome)) : 0;
   const radius = 78;
   const circumference = Math.PI * radius;
-  const dash = circumference * progress;
+  const [animatedProgress, setAnimatedProgress] = useState(0);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setAnimatedProgress(progress));
+    return () => cancelAnimationFrame(frame);
+  }, [progress]);
+
+  const dashOffset = circumference * (1 - animatedProgress);
   const incomeBoostPerDay =
     daysLeft > 0 && incomeRecordsTotal > 0
       ? Math.round(incomeRecordsTotal / daysLeft)
@@ -224,10 +231,10 @@ export function DailyLimitCard({
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 md:items-center lg:grid-cols-3 lg:items-end lg:gap-8">
             <div className="flex w-full flex-col items-center gap-6 text-center md:items-center md:text-center lg:contents">
-              <div className="relative flex h-[150px] w-full max-w-[260px] shrink-0 items-end justify-center lg:justify-self-start">
+              <div className="relative flex h-[170px] w-full max-w-[280px] shrink-0 items-end justify-center lg:justify-self-start">
                 <svg
                   viewBox="0 0 200 120"
-                  className="absolute inset-0 h-full w-full"
+                  className="absolute inset-x-0 top-0 h-[132px] w-full"
                   aria-hidden="true"
                 >
                   <path
@@ -243,17 +250,19 @@ export function DailyLimitCard({
                     stroke="#F5C542"
                     strokeWidth={10}
                     strokeLinecap="round"
-                    strokeDasharray={`${dash} ${circumference}`}
+                    strokeDasharray={`${circumference} ${circumference}`}
+                    strokeDashoffset={dashOffset}
+                    style={{ transition: "stroke-dashoffset 1000ms ease-out" }}
                   />
                 </svg>
-                <div className="relative pb-1 text-center">
-                  <div className="flex items-end justify-center gap-2">
-                    <span className="text-5xl font-bold leading-none tracking-tight sm:text-6xl">
+                <div className="relative px-4 pb-1 text-center">
+                  <div className="flex items-end justify-center gap-1.5">
+                    <span className="text-4xl font-bold leading-none tracking-tight sm:text-5xl">
                       {new Intl.NumberFormat("uk-UA").format(dailyLimit)}
                     </span>
-                    <span className="mb-1 text-2xl font-semibold">₴</span>
+                    <span className="mb-1 text-xl font-semibold sm:text-2xl">₴</span>
                   </div>
-                  <p className="mt-2 text-base text-white/70">
+                  <p className="mt-2 text-sm text-white/70 sm:text-base">
                     {t("perDay")}
                   </p>
                 </div>
