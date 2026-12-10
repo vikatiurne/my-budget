@@ -29,7 +29,7 @@ const Header = ({ locale }: { locale: string }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { isAuth, isLoading, logout, user } = useAuthContext();
-  const { tb, tbg, th, thome, ta } = useAppTranslation();
+  const { tb, tbg, thome, ta } = useAppTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(readMobileMenuOpen);
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
