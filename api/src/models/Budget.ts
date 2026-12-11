@@ -29,7 +29,7 @@ export interface IBudget extends Document {
 
 const BudgetSchema: Schema = new Schema(
   {
-    name: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
     budget: { type: Number, required: true },
     month: { type: String },
     income: { type: Number, default: 0 },
@@ -56,6 +56,8 @@ const BudgetSchema: Schema = new Schema(
   },
   { timestamps: true }
 );
+
+BudgetSchema.index({ user_id: 1, name: 1 }, { unique: true });
 
 const Budget = mongoose.model<IBudget>("Budget", BudgetSchema);
 

@@ -13,6 +13,10 @@ class TravelCostController {
         id,
         res.locals.userId
       );
+      if (!calculatoin) {
+        res.status(404).json({ message: "Подорож не знайдена" });
+        return;
+      }
       res.status(200).json(calculatoin);
     } catch (error) {
       next(error);
@@ -65,7 +69,7 @@ class TravelCostController {
         res.locals.userId
       );
       if (!calculation) {
-        res.status(404).json({ message: "Calculation not found" });
+        res.status(404).json({ message: "Подорож не знайдена" });
         return;
       }
       res.status(200).json(calculation);

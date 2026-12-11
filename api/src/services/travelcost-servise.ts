@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import TravelCost, { ITravelCosts } from "../models/TravelCost";
 
+const notFound = (message: string): Error & { status: number } =>
+  Object.assign(new Error(message), { status: 404 });
+
 export interface CalculationInfo {
   _id: string;
   title: string;
@@ -30,7 +33,7 @@ class TravelCostServise {
         user_id: userId,
       });
       return calculation;
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw error;
     }
   };
@@ -76,7 +79,7 @@ class TravelCostServise {
           };
         })
         .filter((item) => !!item.title && !!item.total);
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw error;
     }
   };
@@ -90,7 +93,7 @@ class TravelCostServise {
       await travelcost.save();
       const allcalculations = await this.getListCalculation(userId);
       return allcalculations;
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw error;
     }
   };
@@ -112,7 +115,7 @@ class TravelCostServise {
         { new: true, runValidators: true }
       );
       return updated;
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw error;
     }
   };
@@ -122,10 +125,14 @@ class TravelCostServise {
     userId: string
   ): Promise<CalculationInfo[] | null | undefined> => {
     try {
-      await TravelCost.findOneAndDelete({ _id: id, user_id: userId });
+      const deleted = await TravelCost.findOneAndDelete({
+        _id: id,
+        user_id: userId,
+      });
+      if (!deleted) throw notFound("Подорож не знайдена");
       const allcalculations = await this.getListCalculation(userId);
       return allcalculations;
-    } catch (error: any) {
+    } catch (error: unknown) {
       throw error;
     }
   };

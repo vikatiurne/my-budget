@@ -177,9 +177,8 @@ export function BudgetsPage() {
       toast.success(t("inspector.duplicated"));
     },
     onError: (error: unknown) => {
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      if (message === "Budget for this month already exists") {
+      const status = (error as { response?: { status?: number } })?.response?.status;
+      if (status === 409) {
         void queryClient.invalidateQueries({ queryKey: ["budgets"] });
         toast.error(t("inspector.duplicateExists"));
         return;

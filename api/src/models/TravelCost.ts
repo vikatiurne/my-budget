@@ -43,7 +43,7 @@ export interface ITravelCosts extends Document {
 const TravelCostSchema: Schema = new Schema<ITravelCosts>({
   title: { type: String, required: true },
   budget_id: { type: mongoose.Types.ObjectId },
-  user_id: { type: String },
+  user_id: { type: String, required: true },
   travelers: { type: Number },
   days: { type: Number },
   currency: { type: String },
@@ -77,6 +77,8 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
   extra: { type: Number },
   total: { type: Number, required: true },
 });
+
+TravelCostSchema.index({ user_id: 1, title: 1 });
 
 const TravelCost = mongoose.model<ITravelCosts>("travelcost", TravelCostSchema);
 
