@@ -1,5 +1,5 @@
-import BudgetsList from "@/components/budget/BudgetsList";
+import { TravelsList } from "@/components/travels/TravelsList";
 
-const TripsPage = () => <BudgetsList kind="trips" />;
+const TripsPage = () => <TravelsList />;
 
 export default TripsPage;

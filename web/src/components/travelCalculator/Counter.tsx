@@ -46,17 +46,17 @@ export function Counter({
   }
 
   return (
-    <div className="flex h-11 items-center justify-between rounded-xl border border-border bg-white px-2">
+    <div className="flex h-11 w-full min-w-0 items-center justify-between gap-1 rounded-xl border border-border bg-white px-1 sm:px-2">
       <button
         type="button"
         aria-label="-"
         onClick={() => commit(value - 1)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted disabled:opacity-40"
+        className="inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted disabled:opacity-40 sm:w-8"
         disabled={value <= min}
       >
         <Minus className="h-4 w-4" />
       </button>
-      <div className="flex items-center gap-1.5">
+      <div className="flex min-w-0 items-center gap-1">
         <input
           value={draft}
           onChange={(event) => handleInput(event.target.value)}
@@ -69,15 +69,15 @@ export function Counter({
           }}
           inputMode="numeric"
           aria-label={unit}
-          className="w-12 bg-transparent text-center text-sm font-semibold text-foreground outline-none"
+          className="w-5 min-w-0 bg-transparent text-center text-sm font-semibold text-foreground outline-none sm:w-12"
         />
-        <span className="text-sm text-muted-foreground">{unit}</span>
+        <span className="truncate text-[11px] text-muted-foreground sm:text-sm">{unit}</span>
       </div>
       <button
         type="button"
         aria-label="+"
         onClick={() => commit(value + 1)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted disabled:opacity-40"
+        className="inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted disabled:opacity-40 sm:w-8"
         disabled={value >= max}
       >
         <Plus className="h-4 w-4" />

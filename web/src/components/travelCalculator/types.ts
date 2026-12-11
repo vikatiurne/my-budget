@@ -3,6 +3,8 @@ import type { Currency } from "./currency";
 
 export type SplitType = "shared" | "individual";
 
+export type CalculatorMode = "create" | "view" | "edit";
+
 export interface FuelDetails {
   distance: number;
   mileage: number;

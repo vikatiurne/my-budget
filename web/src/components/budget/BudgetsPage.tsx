@@ -244,18 +244,29 @@ export function BudgetsPage() {
 
   return (
     <main className="mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {t("title")}
-        </h1>
-        <Button onClick={() => setModalOpen(true)} className="self-start sm:self-auto">
+      <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {t("eyebrow")}
+          </p>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("subtitle", { count: monthlyBudgets.length })}
+          </p>
+        </div>
+        <Button
+          onClick={() => setModalOpen(true)}
+          className="w-full self-start sm:w-auto sm:self-auto"
+        >
           <Plus className="h-4 w-4" />
           {t("newBudget")}
         </Button>
-      </div>
+      </header>
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-1 overflow-x-auto rounded-full bg-muted/70 p-1">
+        <div className="grid w-full grid-cols-4 gap-1 rounded-full bg-muted/70 p-1">
           {filterOptions.map((opt) => {
             const active = filter === opt.key;
             return (
@@ -264,7 +275,7 @@ export function BudgetsPage() {
                 type="button"
                 onClick={() => setFilter(opt.key)}
                 className={cn(
-                  "whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition",
+                  "min-w-0 flex-1 whitespace-nowrap rounded-full px-1 py-2 text-center text-xs font-medium transition sm:px-4 sm:text-sm",
                   active
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"

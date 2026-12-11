@@ -51,6 +51,29 @@ class TravelCostController {
     }
   };
 
+  updateCalculationById = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { id } = req.params;
+      const { data } = req.body;
+      const calculation = await travelcostServise.updateCalculationById(
+        id,
+        data,
+        res.locals.userId
+      );
+      if (!calculation) {
+        res.status(404).json({ message: "Calculation not found" });
+        return;
+      }
+      res.status(200).json(calculation);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   deleteCalculationById = async (
     req: Request,
     res: Response,

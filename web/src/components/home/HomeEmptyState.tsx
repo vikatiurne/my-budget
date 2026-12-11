@@ -152,10 +152,10 @@ export function HomeEmptyState() {
             </p>
           ) : visibleTrips.length > 0 ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              {visibleTrips.map((trip, index) => (
+              {visibleTrips.map((trip) => (
                 <Link
-                  key={`${trip.title}-${index}`}
-                  href={`/${locale}/trips`}
+                  key={trip._id}
+                  href={`/${locale}/travels/${trip._id}`}
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1.5 text-sm text-foreground transition hover:bg-muted/50"
                 >
                   <Plane className="h-4 w-4 text-primary" />
@@ -186,7 +186,7 @@ export function HomeEmptyState() {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            href={`/${locale}/trips`}
+            href={`/${locale}/travels`}
             className="inline-flex items-center justify-center rounded-xl border border-border px-6 py-3 text-sm font-semibold text-foreground transition hover:bg-muted sm:w-auto"
           >
             {t("allTrips")}

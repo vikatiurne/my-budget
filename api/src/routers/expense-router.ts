@@ -12,6 +12,14 @@ router.get(
 );
 router.post("/createExpense", expenseController.createExpense);
 router.put("/updateExpense/:id/:budgetId", expenseController.updateExpense);
+router.patch(
+  "/updateExpenseTravel/:id",
+  expenseController.updateExpenseTravel
+);
+router.get(
+  "/getExpensesByTravel/:travelId",
+  expenseController.getExpensesByTravel
+);
 router.delete("/deleteExpense/:id", expenseController.deleteExpense);
 
 export default router;

@@ -47,6 +47,7 @@ function mapExpense(expense: IExpense & { createdAt?: string }): Transaction {
     categoryIcon: parsed.categoryIcon,
     amount: expense.price,
     date: expense.createdAt ?? new Date().toISOString(),
+    travelId: expense.travel_id,
   };
 }
 

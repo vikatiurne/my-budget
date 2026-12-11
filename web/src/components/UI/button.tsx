@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "default" | "ghost" | "outline";
+type Variant = "default" | "ghost" | "outline" | "destructive";
 type Size = "default" | "sm" | "icon";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -13,6 +13,7 @@ const variants: Record<Variant, string> = {
   default: "bg-primary text-primary-foreground hover:opacity-90",
   ghost: "bg-transparent hover:bg-muted text-muted-foreground",
   outline: "border border-border bg-transparent hover:bg-muted text-foreground",
+  destructive: "bg-red-600 text-white hover:bg-red-700",
 };
 
 const sizes: Record<Size, string> = {

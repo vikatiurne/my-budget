@@ -95,6 +95,8 @@ export interface IExpense {
   title: string;
   price: number;
   budget_id: string;
+  travel_id?: string;
+  createdAt?: string;
 }
 
 export interface IDashboardTransaction {
@@ -205,9 +207,24 @@ export interface IMetrics {
   qtypeople: number;
 }
 
+export type TravelStatus = "dream" | "planned" | "completed";
+
 export interface ICalculationInfo {
+  _id: string;
   title: string;
   total: number;
+  travelers?: number;
+  days?: number;
+  currency?: string;
+  total_amount?: number;
+  whole_total?: number;
+  personal_total?: number;
+  status?: TravelStatus;
+  planned_month?: string;
+  pending_amount?: number;
+  linked_budget_id?: string;
+  expenses?: ITravelExpense[];
+  created_at?: string;
 }
 
 export interface ITravelExpense {
@@ -231,6 +248,30 @@ export interface ISaveTravelPayload {
   total: number;
   personal_total: number;
   expenses: ITravelExpense[];
+}
+
+export interface ITravelCalculation {
+  _id: string;
+  title: string;
+  travelers?: number;
+  days?: number;
+  currency?: string;
+  total_amount?: number;
+  total: number;
+  personal_total?: number;
+  expenses?: ITravelExpense[];
+  status?: TravelStatus;
+  planned_month?: string;
+  pending_amount?: number;
+  linked_budget_id?: string;
+  created_at?: string;
+}
+
+export interface TravelMetaPayload {
+  status?: TravelStatus;
+  planned_month?: string | null;
+  pending_amount?: number | null;
+  linked_budget_id?: string | null;
 }
 
 export interface TotalValueField {

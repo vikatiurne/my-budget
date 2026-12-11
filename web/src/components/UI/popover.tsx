@@ -17,14 +17,16 @@ interface PopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
   children: ReactNode;
   width?: number;
+  minWidth?: number;
   estimatedHeight?: number;
   align?: "start" | "center" | "end";
+  padding?: string;
+  surfaceClassName?: string;
   className?: string;
 }
 
 const VIEWPORT_MARGIN = 16;
 const ANCHOR_GAP = 8;
-const MIN_WIDTH = 280;
 
 export function Popover({
   open,
@@ -32,8 +34,11 @@ export function Popover({
   anchorRef,
   children,
   width = 380,
+  minWidth = 280,
   estimatedHeight = 520,
   align = "end",
+  padding = "p-5",
+  surfaceClassName = "bg-white",
   className,
 }: PopoverProps) {
   const [position, setPosition] = useState<PopoverPosition | null>(null);
@@ -52,7 +57,7 @@ export function Popover({
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const popoverWidth = Math.min(
-        Math.max(width, MIN_WIDTH),
+        Math.max(width, minWidth),
         viewportWidth - VIEWPORT_MARGIN * 2
       );
 
@@ -95,7 +100,7 @@ export function Popover({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [anchorRef, align, estimatedHeight, open, width]);
+  }, [anchorRef, align, estimatedHeight, minWidth, open, width]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,7 +128,9 @@ export function Popover({
         }}
         onMouseDown={(event) => event.stopPropagation()}
         className={cn(
-          "fixed z-50 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-white p-5 shadow-2xl",
+          "fixed z-50 overflow-y-auto overscroll-contain rounded-2xl border border-border shadow-xl",
+          surfaceClassName,
+          padding,
           className
         )}
       >

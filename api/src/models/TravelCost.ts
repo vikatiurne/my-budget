@@ -12,6 +12,8 @@ export interface ITravelExpense {
   split_type?: string;
 }
 
+export type TravelStatus = "dream" | "planned" | "completed";
+
 export interface ITravelCosts extends Document {
   title: string;
   budget_id?: mongoose.Types.ObjectId;
@@ -22,6 +24,10 @@ export interface ITravelCosts extends Document {
   total_amount?: number;
   personal_total?: number;
   expenses?: ITravelExpense[];
+  status?: TravelStatus;
+  planned_month?: string;
+  pending_amount?: number;
+  linked_budget_id?: string;
   accommodationCost: number;
   transportCost: number;
   greencardCost: number;
@@ -56,6 +62,10 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
       split_type: { type: String },
     },
   ],
+  status: { type: String, enum: ["dream", "planned", "completed"], default: "dream" },
+  planned_month: { type: String },
+  pending_amount: { type: Number },
+  linked_budget_id: { type: String },
   accommodationCost: { type: Number },
   transportCost: { type: Number },
   greencardCost: { type: Number },

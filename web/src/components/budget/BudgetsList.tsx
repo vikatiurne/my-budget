@@ -112,7 +112,7 @@ const BudgetsList: React.FC<BudgetsListProps> = ({ kind }) => {
           open={authOpen}
           onOpenChange={setAuthOpen}
           contextMessage={kind === "monthly" ? ta("monthlyBudgetAuthMessage") : ta("saveDataAuthMessage")}
-          redirectTo={kind === "monthly" ? `/${locale}/budgets` : `/${locale}/trips`}
+          redirectTo={kind === "monthly" ? `/${locale}/budgets` : `/${locale}/travels`}
         />
       </Container>
     );

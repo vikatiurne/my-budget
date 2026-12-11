@@ -7,7 +7,7 @@ interface ContainerProps {
 
 const Container: React.FC<ContainerProps> = ({ children, style }) => {
   return (
-    <div className={`p-4 md:max-w-4/5 mx-auto ${!!style ? style : ""}`}>
+    <div className={`p-4 md:max-w-[1360px] mx-auto ${!!style ? style : ""}`}>
       {children}
     </div>
   );
