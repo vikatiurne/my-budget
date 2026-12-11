@@ -1,6 +1,9 @@
 {
   "scripts": {
-    "dev": "nodemon"
+    "dev": "nodemon",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "migrate:budget-indexes": "node -r ts-node/register src/scripts/migrate-budget-indexes.ts"
   },
   "dependencies": {
     "@types/bcrypt": "^5.0.2",

@@ -1,30 +1,50 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import { connectDB } from "./db";
 import router from "./routers";
 import { errorHandler } from "./error";
+import requireSameOrigin from "./middleware/require-same-origin";
 
 dotenv.config();
-
-const PORT = process.env.PORT ?? 5001;
 
 const app = express();
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: [
+      process.env.CLIENT_URL_LOCAL!,
+      process.env.CLIENT_URL_PUBLIC!,
+      process.env.CLIENT_URL_LOCAL_EN!,
+      process.env.CLIENT_URL_LOCAL_UK!,
+      process.env.CLIENT_URL_PUBLIC_EN!,
+      process.env.CLIENT_URL_PUBLIC_UK!,
+    ],
     methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Autorization"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    exposedHeaders: ["X-Has-More"],
   })
 );
 
-connectDB();
-
 app.use(express.json());
 
-app.use("/api", router);
+app.use((_req, _res, next) => {
+  connectDB().then(
+    () => next(),
+    (error: unknown) => next(error)
+  );
+});
 
-app.use(errorHandler)
+app.get("/health", (_req, res) => {
+  const isDatabaseConnected = mongoose.connection.readyState === 1;
+  res.status(isDatabaseConnected ? 200 : 503).json({
+    status: isDatabaseConnected ? "ok" : "unavailable",
+  });
+});
 
-app.listen(PORT, ()=>console.log(`Server started on PORT: ${PORT}`))
+app.use("/api", requireSameOrigin, router);
+
+app.use(errorHandler);
+
+export default app;
