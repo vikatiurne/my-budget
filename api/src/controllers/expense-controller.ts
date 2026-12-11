@@ -123,6 +123,49 @@ class ExpenseController {
       next(error);
     }
   };
+  updateExpenseTravel = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { id } = req.params;
+      const rawTravelId = req.body?.travel_id;
+      const travelId =
+        typeof rawTravelId === "string" && rawTravelId.trim().length > 0
+          ? rawTravelId
+          : null;
+      const expense = await expenseServise.updateExpenseTravel(
+        id,
+        res.locals.userId,
+        travelId
+      );
+      if (!expense) {
+        return res.status(404).json({ message: "Expense not found" });
+      }
+      res.status(200).json(expense);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getExpensesByTravel = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { travelId } = req.params;
+      const expenses = await expenseServise.getExpensesByTravel(
+        travelId,
+        res.locals.userId
+      );
+      res.status(200).json(expenses);
+    } catch (error) {
+      next(error);
+    }
+  };
+
   deleteExpense = async (
     req: Request,
     res: Response,

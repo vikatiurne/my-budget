@@ -21,6 +21,7 @@ export interface CalculatorSnapshot {
   fuelRoundTrip: boolean;
   formTitle: string;
   formAmount: string;
+  formCurrency?: Currency;
 }
 
 function isStoredExpense(value: unknown): value is Expense {
@@ -77,6 +78,43 @@ export function normalizeStoredExpenses(
   });
 }
 
+export function hasMeaningfulDraft(
+  snapshot: Partial<CalculatorSnapshot> | null
+): boolean {
+  if (!snapshot) return false;
+  if (typeof snapshot.tripTitle === "string" && snapshot.tripTitle.trim()) {
+    return true;
+  }
+  if (Array.isArray(snapshot.expenses) && snapshot.expenses.length > 0) {
+    return true;
+  }
+  if (typeof snapshot.formTitle === "string" && snapshot.formTitle.trim()) {
+    return true;
+  }
+  if (typeof snapshot.formAmount === "string" && snapshot.formAmount.trim()) {
+    return true;
+  }
+  if (
+    typeof snapshot.fuelDistance === "string" &&
+    snapshot.fuelDistance.trim()
+  ) {
+    return true;
+  }
+  if (typeof snapshot.days === "number" && snapshot.days !== 5) {
+    return true;
+  }
+  if (typeof snapshot.travelers === "number" && snapshot.travelers !== 2) {
+    return true;
+  }
+  if (
+    typeof snapshot.displayCurrency === "string" &&
+    snapshot.displayCurrency !== "UAH"
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function loadCalculatorSnapshot(): Partial<CalculatorSnapshot> | null {
   if (typeof window === "undefined") return null;
   try {
@@ -87,6 +125,14 @@ export function loadCalculatorSnapshot(): Partial<CalculatorSnapshot> | null {
     return parsed as Partial<CalculatorSnapshot>;
   } catch {
     return null;
+  }
+}
+
+export function clearCalculatorSnapshot() {
+  try {
+    window.localStorage.removeItem(CALCULATOR_STORAGE_KEY);
+  } catch {
+    // ignore storage errors (private mode / quota exceeded)
   }
 }
 

@@ -41,9 +41,11 @@ function Dialog({
 function DialogContent({
   className,
   children,
+  maxWidth = "max-w-[480px]",
 }: {
   className?: string;
   children: React.ReactNode;
+  maxWidth?: string;
 }) {
   const { open, onOpenChange } = useDialog();
   if (!open) return null;
@@ -59,7 +61,8 @@ function DialogContent({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-10 w-full max-w-[480px] rounded-3xl border border-border bg-white p-6 shadow-2xl",
+          "relative z-10 w-full rounded-3xl border border-border bg-white p-6 shadow-2xl",
+          maxWidth,
           className
         )}
       >

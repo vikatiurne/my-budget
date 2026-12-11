@@ -13,7 +13,7 @@ import {
   storeRates,
   type RateCurrency,
 } from "@/components/calculator/rates";
-import { saveTravel, createBudget } from "@/utils/api";
+import { saveTravel, createBudget, updateTravelCost } from "@/utils/api";
 import { currentMonthYear } from "@/utils/currentMonthYear";
 import { CATEGORIES, CATEGORY_MAP, type CategoryKey } from "./categories";
 import {
@@ -28,33 +28,64 @@ import { EMPTY_CATEGORY_TOTALS, createId, getExpenseTotal } from "./helpers";
 import {
   BASE_AMOUNT_SCHEMA_VERSION,
   CALCULATOR_SCHEMA_VERSION,
+  clearCalculatorSnapshot,
+  hasMeaningfulDraft,
   loadCalculatorSnapshot,
   normalizeStoredExpenses,
   saveCalculatorSnapshot,
   type CalculatorSnapshot,
 } from "./storage";
-import type { ActiveCategory, Expense, SplitType } from "./types";
+import { toCurrency, toExpense, toTravelExpense } from "./tripData";
+import type {
+  ActiveCategory,
+  CalculatorMode,
+  Expense,
+  SplitType,
+} from "./types";
+import type { ISaveTravelPayload, ITravelCalculation } from "@/types/types";
 
-export function useTravelCalculator() {
+interface UseTravelCalculatorOptions {
+  mode?: CalculatorMode;
+  initialData?: ITravelCalculation | null;
+  tripId?: string;
+  onSaved?: (trip: ITravelCalculation) => void;
+}
+
+function clampCount(value: number | undefined, fallback: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(99, Math.max(1, Math.round(value)));
+}
+
+export function useTravelCalculator(options: UseTravelCalculatorOptions = {}) {
+  const { mode = "create", initialData = null, tripId, onSaved } = options;
+  const isCreate = mode === "create";
   const t = useTranslations("TravelCalculator");
   const { isAuth, userId } = useAuthContext();
   const locale = useLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [tripTitle, setTripTitle] = useState("");
-  const [days, setDays] = useState(5);
-  const [travelers, setTravelers] = useState(2);
-  const [displayCurrency, setDisplayCurrency] = useState<Currency>("UAH");
+  const [tripTitle, setTripTitle] = useState(initialData?.title ?? "");
+  const [days, setDays] = useState(() => clampCount(initialData?.days, 5));
+  const [travelers, setTravelers] = useState(() =>
+    clampCount(initialData?.travelers, 2)
+  );
+  const [displayCurrency, setDisplayCurrency] = useState<Currency>(() =>
+    toCurrency(initialData?.currency)
+  );
 
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryKey>("other");
   const [onlySelected, setOnlySelected] = useState(false);
 
-  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [expenses, setExpenses] = useState<Expense[]>(() =>
+    (initialData?.expenses ?? []).map(toExpense)
+  );
   const [formTitle, setFormTitle] = useState("");
   const [formAmount, setFormAmount] = useState("");
-  const [formCurrency, setFormCurrency] = useState<Currency>("UAH");
+  const [formCurrency, setFormCurrency] = useState<Currency>(
+    () => displayCurrency
+  );
   const [formSplitType, setFormSplitType] = useState<SplitType>("shared");
   const [formQuantity, setFormQuantity] = useState(1);
   const [formIsDaily, setFormIsDaily] = useState(false);
@@ -70,7 +101,9 @@ export function useTravelCalculator() {
   const [rates, setRates] = useState<Rates>(DEFAULT_RATES);
   const [authOpen, setAuthOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(!isCreate);
+  const [pendingDraft, setPendingDraft] =
+    useState<Partial<CalculatorSnapshot> | null>(null);
 
   const categoryTotalsUAH = useMemo(() => {
     const totals: Record<CategoryKey, number> = { ...EMPTY_CATEGORY_TOTALS };
@@ -193,71 +226,95 @@ export function useTravelCalculator() {
     return Array.isArray(raw) ? (raw as string[]) : [];
   }, [selectedCategory, t]);
 
-  useEffect(() => {
-    const snapshot = loadCalculatorSnapshot();
-    if (snapshot) {
-      if (typeof snapshot.tripTitle === "string") {
-        setTripTitle(snapshot.tripTitle);
-      }
-      if (typeof snapshot.days === "number" && Number.isFinite(snapshot.days)) {
-        setDays(Math.min(99, Math.max(1, Math.round(snapshot.days))));
-      }
-      if (
-        typeof snapshot.travelers === "number" &&
-        Number.isFinite(snapshot.travelers)
-      ) {
-        setTravelers(Math.min(99, Math.max(1, Math.round(snapshot.travelers))));
-      }
-      if (
-        snapshot.displayCurrency &&
-        snapshot.displayCurrency in CURRENCY_SYMBOLS
-      ) {
-        setDisplayCurrency(snapshot.displayCurrency);
-      }
-      if (
-        snapshot.selectedCategory &&
-        snapshot.selectedCategory in CATEGORY_MAP
-      ) {
-        setSelectedCategory(snapshot.selectedCategory);
-      }
-      if (typeof snapshot.onlySelected === "boolean") {
-        setOnlySelected(snapshot.onlySelected);
-      }
-      if (Array.isArray(snapshot.expenses)) {
-        const schemaVersion =
-          typeof snapshot.schemaVersion === "number"
-            ? snapshot.schemaVersion
-            : 0;
-        setExpenses(
-          normalizeStoredExpenses(snapshot.expenses, {
-            legacyTotals: schemaVersion < BASE_AMOUNT_SCHEMA_VERSION,
-            legacyDays:
-              typeof snapshot.days === "number" ? snapshot.days : 1,
-            legacyDaysCount: schemaVersion < CALCULATOR_SCHEMA_VERSION,
-          })
-        );
-      }
-      if (typeof snapshot.fuelDistance === "string") {
-        setFuelDistance(snapshot.fuelDistance);
-      }
-      if (typeof snapshot.fuelMileage === "string") {
-        setFuelMileage(snapshot.fuelMileage);
-      }
-      if (typeof snapshot.fuelPrice === "string") {
-        setFuelPrice(snapshot.fuelPrice);
-      }
-      if (typeof snapshot.fuelRoundTrip === "boolean") {
-        setFuelRoundTrip(snapshot.fuelRoundTrip);
-      }
-      if (typeof snapshot.formTitle === "string") {
-        setFormTitle(snapshot.formTitle);
-      }
-      if (typeof snapshot.formAmount === "string") {
-        setFormAmount(snapshot.formAmount);
-      }
+  function applySnapshot(snapshot: Partial<CalculatorSnapshot>) {
+    if (typeof snapshot.tripTitle === "string") {
+      setTripTitle(snapshot.tripTitle);
     }
+    if (typeof snapshot.days === "number" && Number.isFinite(snapshot.days)) {
+      setDays(Math.min(99, Math.max(1, Math.round(snapshot.days))));
+    }
+    if (
+      typeof snapshot.travelers === "number" &&
+      Number.isFinite(snapshot.travelers)
+    ) {
+      setTravelers(Math.min(99, Math.max(1, Math.round(snapshot.travelers))));
+    }
+    if (
+      snapshot.displayCurrency &&
+      snapshot.displayCurrency in CURRENCY_SYMBOLS
+    ) {
+      setDisplayCurrency(snapshot.displayCurrency);
+    }
+    if (
+      snapshot.selectedCategory &&
+      snapshot.selectedCategory in CATEGORY_MAP
+    ) {
+      setSelectedCategory(snapshot.selectedCategory);
+    }
+    if (typeof snapshot.onlySelected === "boolean") {
+      setOnlySelected(snapshot.onlySelected);
+    }
+    if (Array.isArray(snapshot.expenses)) {
+      const schemaVersion =
+        typeof snapshot.schemaVersion === "number" ? snapshot.schemaVersion : 0;
+      setExpenses(
+        normalizeStoredExpenses(snapshot.expenses, {
+          legacyTotals: schemaVersion < BASE_AMOUNT_SCHEMA_VERSION,
+          legacyDays: typeof snapshot.days === "number" ? snapshot.days : 1,
+          legacyDaysCount: schemaVersion < CALCULATOR_SCHEMA_VERSION,
+        })
+      );
+    }
+    if (typeof snapshot.fuelDistance === "string") {
+      setFuelDistance(snapshot.fuelDistance);
+    }
+    if (typeof snapshot.fuelMileage === "string") {
+      setFuelMileage(snapshot.fuelMileage);
+    }
+    if (typeof snapshot.fuelPrice === "string") {
+      setFuelPrice(snapshot.fuelPrice);
+    }
+    if (typeof snapshot.fuelRoundTrip === "boolean") {
+      setFuelRoundTrip(snapshot.fuelRoundTrip);
+    }
+    if (typeof snapshot.formTitle === "string") {
+      setFormTitle(snapshot.formTitle);
+    }
+    if (typeof snapshot.formAmount === "string") {
+      setFormAmount(snapshot.formAmount);
+    }
+    if (
+      snapshot.formCurrency &&
+      snapshot.formCurrency in CURRENCY_SYMBOLS
+    ) {
+      setFormCurrency(snapshot.formCurrency);
+    }
+  }
+
+  useEffect(() => {
+    if (!isCreate) return;
+    const snapshot = loadCalculatorSnapshot();
+    if (hasMeaningfulDraft(snapshot)) {
+      setPendingDraft(snapshot);
+      return;
+    }
+    clearCalculatorSnapshot();
     setHydrated(true);
-  }, []);
+  }, [isCreate]);
+
+  function resumeDraft() {
+    if (pendingDraft) {
+      applySnapshot(pendingDraft);
+    }
+    setPendingDraft(null);
+    setHydrated(true);
+  }
+
+  function discardDraft() {
+    clearCalculatorSnapshot();
+    setPendingDraft(null);
+    setHydrated(true);
+  }
 
   useEffect(() => {
     if (!hydrated) return;
@@ -281,7 +338,7 @@ export function useTravelCalculator() {
   }, [days, hydrated]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!isCreate || !hydrated) return;
     const snapshot: CalculatorSnapshot = {
       schemaVersion: CALCULATOR_SCHEMA_VERSION,
       tripTitle,
@@ -297,9 +354,15 @@ export function useTravelCalculator() {
       fuelRoundTrip,
       formTitle,
       formAmount,
+      formCurrency,
     };
-    saveCalculatorSnapshot(snapshot);
+    if (hasMeaningfulDraft(snapshot)) {
+      saveCalculatorSnapshot(snapshot);
+    } else {
+      clearCalculatorSnapshot();
+    }
   }, [
+    isCreate,
     hydrated,
     tripTitle,
     days,
@@ -314,11 +377,14 @@ export function useTravelCalculator() {
     fuelRoundTrip,
     formTitle,
     formAmount,
+    formCurrency,
   ]);
 
   useEffect(() => {
-    setFormCurrency(displayCurrency);
-  }, [displayCurrency]);
+    if (!formAmount.trim()) {
+      setFormCurrency(displayCurrency);
+    }
+  }, [displayCurrency, formAmount]);
 
   useEffect(() => {
     if (selectedCategory !== "transport" && fuelOpen) {
@@ -374,6 +440,7 @@ export function useTravelCalculator() {
   function resetForm() {
     setFormTitle("");
     setFormAmount("");
+    setFormCurrency(displayCurrency);
     setFormSplitType("shared");
     setFormQuantity(1);
     setFormIsDaily(false);
@@ -403,6 +470,10 @@ export function useTravelCalculator() {
     resetForm();
     setFuelOpen(false);
     setFuelDistance("");
+    setFuelMileage("7");
+    setFuelPrice("55");
+    setFuelRoundTrip(false);
+    clearCalculatorSnapshot();
   }
 
   function handleAddFuelExpense() {
@@ -586,36 +657,46 @@ export function useTravelCalculator() {
     }
   }
 
+  function buildPayload(): ISaveTravelPayload {
+    return {
+      title: tripTitle.trim() || t("untitledTrip"),
+      travelers,
+      days,
+      currency: displayCurrency,
+      total_amount: Math.round(total),
+      total: Math.round(totalUAH),
+      personal_total: Math.round(perPersonUAH),
+      expenses: expenses.map(toTravelExpense),
+    };
+  }
+
   async function handleSave() {
+    if (mode === "view") return;
+
     if (!isAuth) {
       setAuthOpen(true);
       return;
     }
 
-    const title = tripTitle.trim() || t("untitledTrip");
-    const personalTotal = Math.round(perPersonUAH);
+    if (mode === "edit") {
+      if (!tripId) return;
+      setIsSaving(true);
+      try {
+        const updated = await updateTravelCost(tripId, buildPayload());
+        toast.success(t("updatedToast"));
+        onSaved?.(updated);
+      } catch {
+        toast.error(t("updateError"));
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
+    const payload = buildPayload();
     setIsSaving(true);
     try {
-      const savedTrips = await saveTravel({
-        title,
-        travelers,
-        days,
-        currency: displayCurrency,
-        total_amount: Math.round(total),
-        total: Math.round(totalUAH),
-        personal_total: personalTotal,
-        expenses: expenses.map((expense) => ({
-          id: expense.id,
-          title: expense.title,
-          category: expense.category,
-          amount: expense.amount,
-          quantity: expense.quantity,
-          is_daily: expense.isDaily,
-          days_count: expense.daysCount,
-          currency: expense.currency,
-          split_type: expense.splitType,
-        })),
-      });
+      const savedTrips = await saveTravel(payload);
 
       queryClient.setQueryData(["calculations", userId], savedTrips);
       void queryClient.invalidateQueries({
@@ -624,8 +705,8 @@ export function useTravelCalculator() {
 
       try {
         await createBudget({
-          name: title,
-          budget: personalTotal,
+          name: payload.title,
+          budget: payload.personal_total,
           date: currentMonthYear(),
           user_id: userId,
         });
@@ -636,7 +717,8 @@ export function useTravelCalculator() {
       }
 
       toast.success(t("savedToast"));
-      router.push(`/${locale}/trips`);
+      handleClearAll();
+      router.push(`/${locale}/travels`);
     } catch {
       toast.error(t("saveError"));
     } finally {
@@ -686,12 +768,16 @@ export function useTravelCalculator() {
     authOpen,
     setAuthOpen,
     isSaving,
+    pendingDraft,
+    resumeDraft,
+    discardDraft,
     categoryTotalsUAH,
     totalUAH,
     total,
     sharedTotal,
     individualTotal,
     perPerson,
+    perPersonUAH,
     perDay,
     perPersonPerDay,
     fuel,
@@ -710,6 +796,7 @@ export function useTravelCalculator() {
     handleDelete,
     handleCopy,
     handleSave,
+    buildPayload,
     handleRateChange,
     handleRatesLoaded,
   };

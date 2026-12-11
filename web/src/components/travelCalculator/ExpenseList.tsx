@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Badge } from "@/components/UI/badge";
 import { cn } from "@/lib/utils";
-import { CATEGORIES, type CategoryKey } from "./categories";
+import type { CategoryKey } from "./categories";
 import { CategoryGroup } from "./CategoryGroup";
 import { type Currency, type Rates } from "./currency";
 import { groupExpensesByCategory } from "./helpers";
@@ -19,6 +19,7 @@ interface ExpenseListProps {
   days: number;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
+  readOnly?: boolean;
 }
 
 export function ExpenseList({
@@ -30,11 +31,10 @@ export function ExpenseList({
   days,
   onEdit,
   onDelete,
+  readOnly = false,
 }: ExpenseListProps) {
   const t = useTranslations("TravelCalculator");
-  const [openCategories, setOpenCategories] = useState<CategoryKey[]>(() =>
-    CATEGORIES.map((category) => category.key)
-  );
+  const [openCategories, setOpenCategories] = useState<CategoryKey[]>([]);
 
   const groups = useMemo(
     () =>
@@ -111,6 +111,7 @@ export function ExpenseList({
               onToggle={() => toggleCategory(group.category.key)}
               onEdit={onEdit}
               onDelete={onDelete}
+              readOnly={readOnly}
             />
           ))
         )}

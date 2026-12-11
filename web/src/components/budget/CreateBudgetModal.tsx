@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
 import { toast } from "sonner";
+import { Target, X } from "lucide-react";
 import { Button } from "@/components/UI/button";
 import {
   Dialog,
@@ -20,7 +21,11 @@ import { Tooltip } from "@/components/UI/tooltip";
 import { ObligatoryExpensesSelect } from "@/components/budget/ObligatoryExpensesSelect";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { usePreviousBudgetQuery } from "@/hooks/usePreviousBudgetQuery";
-import { createBudget, updateBudgetDetails } from "@/utils/api";
+import {
+  createBudget,
+  updateBudgetDetails,
+  updateTravelMeta,
+} from "@/utils/api";
 import { currentMonthYear } from "@/utils/currentMonthYear";
 import {
   getDaysLeftInMonth,
@@ -143,6 +148,7 @@ export function CreateBudgetModal({
   const [savingsGoal, setSavingsGoal] = useState("");
   const [travelGoal, setTravelGoal] = useState("");
   const [selectedTrip, setSelectedTrip] = useState("");
+  const [removedTripIds, setRemovedTripIds] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
   const budgetMonth = budgetData?.date?.mounth ?? budgetData?.month?.split("-")[1] ?? currentMonthYear().mounth;
@@ -235,6 +241,7 @@ export function CreateBudgetModal({
     if (!isEdit && preset === "november" && isPreviousBudgetLoading) return;
 
     wasOpen.current = true;
+    setRemovedTripIds([]);
 
     if (isEdit && budgetData) {
       const incomeVal =
@@ -325,6 +332,22 @@ export function CreateBudgetModal({
     try {
       if (isEdit && budgetData?._id) {
         await updateBudgetDetails(budgetData._id, payload);
+        const revertIds =
+          travelValue === 0
+            ? linkedTrips.map((trip) => trip._id)
+            : removedTripIds;
+        if (revertIds.length > 0) {
+          await Promise.all(
+            revertIds.map((id) =>
+              updateTravelMeta(id, {
+                status: "dream",
+                planned_month: null,
+                pending_amount: null,
+                linked_budget_id: null,
+              })
+            )
+          );
+        }
         toast.success(tInspector("saved"));
       } else {
         await createBudget(payload);
@@ -336,6 +359,11 @@ export function CreateBudgetModal({
         queryClient.invalidateQueries({ queryKey: ["budgets"] }),
         queryClient.invalidateQueries({ queryKey: ["budgetById"] }),
         queryClient.invalidateQueries({ queryKey: ["savings"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["calculations", userId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["travels"] }),
+        queryClient.invalidateQueries({ queryKey: ["travel"] }),
       ]);
       onOpenChange(false);
     } catch (error) {
@@ -350,6 +378,52 @@ export function CreateBudgetModal({
     } finally {
       setIsSaving(false);
     }
+  }
+
+  const budgetMonthKey = `${current.year}-${current.mounth.padStart(2, "0")}`;
+  const plannedForMonth = savedTrips.filter(
+    (trip) =>
+      trip.status === "planned" && trip.planned_month === budgetMonthKey
+  );
+  const plannedPendingTotal = plannedForMonth.reduce(
+    (sum, trip) => sum + (trip.pending_amount ?? trip.total),
+    0
+  );
+
+  const linkedTrips =
+    isEdit && budgetData?._id
+      ? savedTrips.filter(
+          (trip) =>
+            trip.status === "planned" &&
+            trip.linked_budget_id &&
+            String(trip.linked_budget_id) === String(budgetData._id)
+        )
+      : [];
+  const visibleLinkedTrips = linkedTrips.filter(
+    (trip) => !removedTripIds.includes(trip._id)
+  );
+  const linkedTripAmount = (trip: ICalculationInfo) => {
+    if (trip.pending_amount && trip.pending_amount > 0) {
+      return Math.round(trip.pending_amount);
+    }
+    return Math.round(
+      (trip.personal_total ?? trip.total) * Math.max(1, trip.travelers ?? 1)
+    );
+  };
+
+  function handleRemoveLinkedTrip(trip: ICalculationInfo) {
+    setRemovedTripIds((prev) =>
+      prev.includes(trip._id) ? prev : [...prev, trip._id]
+    );
+    setTravelGoal((prev) => {
+      const next = Math.max(0, parseAmount(prev) - linkedTripAmount(trip));
+      return next > 0 ? String(Math.round(next)) : "";
+    });
+  }
+
+  function handleApplyPlannedTrips() {
+    if (plannedPendingTotal <= 0) return;
+    setTravelGoal(String(Math.round(travelValue + plannedPendingTotal)));
   }
 
   const previousMonthButton = (
@@ -407,6 +481,78 @@ export function CreateBudgetModal({
               ) : (
                 previousMonthButton
               )}
+            </div>
+          )}
+
+          {!isEdit && plannedForMonth.length > 0 && (
+            <div className="mb-3 rounded-xl border border-[#f0c9a8] bg-[#FDEEE6] p-3">
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[#b4552a]">
+                  <Target className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#7a3b1c]">
+                    {t("plannedTripsBanner", {
+                      count: plannedForMonth.length,
+                      month: monthName,
+                    })}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#9a5a38]">
+                    {t("plannedTripsHint", {
+                      amount: formatCurrency(plannedPendingTotal),
+                    })}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {plannedForMonth.slice(0, 3).map((trip) => (
+                      <span
+                        key={trip._id}
+                        className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium text-[#7a3b1c]"
+                      >
+                        {trip.title} ·{" "}
+                        {formatCurrency(trip.pending_amount ?? trip.total)}
+                      </span>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-2 h-8"
+                    onClick={handleApplyPlannedTrips}
+                  >
+                    {t("addPlannedToGoal")}
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isEdit && visibleLinkedTrips.length > 0 && (
+            <div className="mb-3 rounded-xl border border-border bg-muted/40 p-3">
+              <p className="text-sm font-semibold text-foreground">
+                {t("linkedTripsTitle")}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {t("linkedTripsHint")}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {visibleLinkedTrips.map((trip) => (
+                  <span
+                    key={trip._id}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-foreground"
+                  >
+                    {trip.title} · {formatCurrency(linkedTripAmount(trip))}
+                    <button
+                      type="button"
+                      aria-label={t("removeLinkedTrip", { title: trip.title })}
+                      onClick={() => handleRemoveLinkedTrip(trip)}
+                      className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-red-600"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
             </div>
           )}
 

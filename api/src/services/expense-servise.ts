@@ -1,5 +1,6 @@
 import Budget from "../models/Budget";
 import Expense, { IExpense } from "../models/Expenses";
+import TravelCost from "../models/TravelCost";
 import { ExpenseStats, minMaxAvarage } from "../utils/minMaxAvarage";
 
 const notFound = (message: string): Error & { status: number } =>
@@ -100,6 +101,7 @@ class ExpenseService {
         title: data.title,
         price: data.price,
         budget_id: budget._id,
+        travel_id: data.travel_id,
       });
       await expense.save();
       await Budget.updateOne(
@@ -136,11 +138,66 @@ class ExpenseService {
       );
       prevExpense.title = data.title;
       prevExpense.price = data.price;
+      if (data.travel_id !== undefined) {
+        prevExpense.travel_id = data.travel_id;
+      }
       const updatedExpense = await prevExpense.save();
       return updatedExpense;
     } catch (error: any) {
       if (error.status === 404) throw error;
       throw new Error(`Error updating expense: ${error.message}`);
+    }
+  };
+
+  updateExpenseTravel = async (
+    id: string,
+    userId: string,
+    travelId: string | null
+  ): Promise<IExpense | null | undefined> => {
+    try {
+      const expense = await Expense.findById(id);
+      if (!expense) throw notFound("Expense not found");
+      const budget = await Budget.findOne({
+        _id: expense.budget_id,
+        user_id: userId,
+      });
+      if (!budget) throw notFound("Expense not found");
+
+      if (travelId) {
+        const trip = await TravelCost.findOne({
+          _id: travelId,
+          user_id: userId,
+        });
+        if (!trip) throw notFound("Trip not found");
+      }
+
+      expense.travel_id = travelId ?? undefined;
+      const updatedExpense = await expense.save();
+      return updatedExpense;
+    } catch (error: any) {
+      if (error.status === 404) throw error;
+      throw new Error(`Error updating expense travel: ${error.message}`);
+    }
+  };
+
+  getExpensesByTravel = async (
+    travelId: string,
+    userId: string
+  ): Promise<IExpense[]> => {
+    try {
+      const trip = await TravelCost.findOne({
+        _id: travelId,
+        user_id: userId,
+      });
+      if (!trip) throw notFound("Trip not found");
+
+      return Expense.find({ travel_id: travelId }).sort({
+        createdAt: -1,
+        _id: -1,
+      });
+    } catch (error: any) {
+      if (error.status === 404) throw error;
+      throw new Error(`Error getting trip expenses: ${error.message}`);
     }
   };
 

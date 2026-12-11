@@ -9,6 +9,7 @@ export interface Transaction {
   date: string;
   note?: string;
   savingsFlow?: "deposit" | "withdrawal" | null;
+  travelId?: string;
 }
 
 export interface DailyChartPoint {

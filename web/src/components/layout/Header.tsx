@@ -52,7 +52,7 @@ const Header = ({ locale }: { locale: string }) => {
     ? [
         { href: `/${locale}`, label: tbg("home") },
         { href: `/${locale}/budgets`, label: tbg("budgetList") },
-        { href: `/${locale}/trips`, label: thome("trips") },
+        { href: `/${locale}/travels`, label: thome("trips") },
         { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]
     : [{ href: `/${locale}`, label: tbg("home") }];
@@ -61,7 +61,7 @@ const Header = ({ locale }: { locale: string }) => {
     ? [
         { href: `/${locale}`, label: tbg("home") },
         { href: `/${locale}/budgets`, label: tbg("budgetList") },
-        { href: `/${locale}/trips`, label: thome("trips") },
+        { href: `/${locale}/travels`, label: thome("trips") },
         { href: `/${locale}/calculator`, label: thome("tripCalculator") },
       ]
     : [

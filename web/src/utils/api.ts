@@ -11,6 +11,8 @@ import {
   CreateIncomePayload,
   IMonthlyDashboardSummary,
   ISaveTravelPayload,
+  ITravelCalculation,
+  TravelMetaPayload,
   SavingsWallet,
   SavingsDepositPayload,
   SavingsWithdrawPayload,
@@ -216,6 +218,21 @@ export const deleteExpense = async (id: string): Promise<IExpense> => {
   const res = await api.delete(`/expense/deleteExpense/${id}`);
   return res.data;
 };
+export const updateExpenseTravel = async (
+  id: string,
+  travelId: string | null
+): Promise<IExpense> => {
+  const res = await api.patch(`/expense/updateExpenseTravel/${id}`, {
+    travel_id: travelId,
+  });
+  return res.data;
+};
+export const getExpensesByTravel = async (
+  travelId: string
+): Promise<IExpense[]> => {
+  const res = await api.get(`/expense/getExpensesByTravel/${travelId}`);
+  return res.data;
+};
 
 //travel
 export const saveTravel = async (
@@ -232,7 +249,7 @@ export const createTravel = async (
   return res.data;
 };
 
-export const getTravelById = async (id: string): Promise<ITravelCosts> => {
+export const getTravelById = async (id: string): Promise<ITravelCalculation> => {
   const res = await api.get(`/calculation/getCalculation/${id}`);
   return res.data;
 };
@@ -244,8 +261,16 @@ export const getList = async (): Promise<ICalculationInfo[]> => {
 
 export const updateTravelCost = async (
   id: string,
-  data: ITravelCosts
-): Promise<ICalculationInfo> => {
+  data: ISaveTravelPayload
+): Promise<ITravelCalculation> => {
+  const res = await api.put(`/calculation/updateCalculation/${id}`, { data });
+  return res.data;
+};
+
+export const updateTravelMeta = async (
+  id: string,
+  data: TravelMetaPayload
+): Promise<ITravelCalculation> => {
   const res = await api.put(`/calculation/updateCalculation/${id}`, { data });
   return res.data;
 };

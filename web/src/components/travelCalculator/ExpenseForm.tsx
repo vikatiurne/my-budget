@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/UI/badge";
 import { Button } from "@/components/UI/button";
 import { Input } from "@/components/UI/input";
@@ -97,25 +97,30 @@ export function ExpenseForm({
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("quickTips")}
         </p>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           {selectedTips.map((tip, index) => (
-            <button
-              key={tip}
-              type="button"
-              onClick={() => {
-                if (selectedCategory === "transport" && index === 1) {
-                  onOpenFuel();
-                  return;
-                }
-                onFormTitleChange(tip);
-              }}
-              className="inline-flex w-full items-center justify-center gap-1 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-primary hover:bg-muted sm:w-auto"
-            >
-              <Plus className="h-3 w-3" />
-              {tip}
-            </button>
+            <span key={tip}>
+              {index > 0 && (
+                <span aria-hidden="true" className="px-1 text-muted-foreground/70">
+                  ·
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedCategory === "transport" && index === 1) {
+                    onOpenFuel();
+                    return;
+                  }
+                  onFormTitleChange(tip);
+                }}
+                className="text-left text-foreground underline-offset-2 transition hover:text-primary hover:underline"
+              >
+                {tip}
+              </button>
+            </span>
           ))}
-        </div>
+        </p>
       </div>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">

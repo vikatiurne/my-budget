@@ -21,6 +21,7 @@ interface CategoryGroupProps {
   onToggle: () => void;
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
+  readOnly?: boolean;
 }
 
 export function CategoryGroup({
@@ -34,6 +35,7 @@ export function CategoryGroup({
   onToggle,
   onEdit,
   onDelete,
+  readOnly = false,
 }: CategoryGroupProps) {
   const t = useTranslations("TravelCalculator");
   const contentId = useId();
@@ -147,22 +149,26 @@ export function CategoryGroup({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={t("edit")}
-                    onClick={() => onEdit(expense)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                  >
-                    <Pencil className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t("delete")}
-                    onClick={() => onDelete(expense.id)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+                  {!readOnly && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label={t("edit")}
+                        onClick={() => onEdit(expense)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={t("delete")}
+                        onClick={() => onDelete(expense.id)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             );
