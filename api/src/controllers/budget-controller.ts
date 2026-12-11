@@ -186,7 +186,7 @@ class BudgetController {
     } catch (error: unknown) {
       const status = (error as { status?: number })?.status;
       if (status === 409) {
-        return res.status(409).json({ message: "Budget for this month already exists" });
+        return res.status(409).json({ message: "Бюджет на цей місяць вже існує" });
       }
       next(error);
     }

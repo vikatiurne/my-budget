@@ -5,6 +5,19 @@ import Income from "../models/Incomes";
 import SavingsWallet from "../models/SavingsWallet";
 import { ExpenseStats, minMaxAvarage } from "../utils/minMaxAvarage";
 
+const budgetConflict = (
+  message = "Бюджет на цей місяць вже існує"
+): Error & { status: number } => Object.assign(new Error(message), { status: 409 });
+
+function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: number }).code === 11000
+  );
+}
+
 export interface DashboardTransaction {
   id: string;
   type: "expense" | "income";
@@ -35,6 +48,15 @@ class BudgetService {
     userId: string
   ): Promise<IBudget[] | null | undefined> => {
     try {
+      const duplicateFilter = budgetdata.month
+        ? {
+            user_id: userId,
+            $or: [{ name: budgetdata.name }, { month: budgetdata.month }],
+          }
+        : { user_id: userId, name: budgetdata.name };
+      const existing = await Budget.findOne(duplicateFilter);
+      if (existing) throw budgetConflict();
+
       const newbudget = new Budget({ ...budgetdata, user_id: userId });
       await newbudget.save();
 
@@ -49,7 +71,8 @@ class BudgetService {
 
       const allbudgets = this.getAllBudgets(userId);
       return allbudgets;
-    } catch (error: any) {
+    } catch (error: unknown) {
+      if (isDuplicateKeyError(error)) throw budgetConflict();
       throw error;
     }
   };
@@ -316,11 +339,7 @@ class BudgetService {
       const mm = m.padStart(2, "0");
       const name = `monthly budget:${m}_${y}`;
       const exists = await Budget.findOne({ user_id: userId, name });
-      if (exists) {
-        const err = new Error("Budget for this month already exists") as Error & { status?: number };
-        err.status = 409;
-        throw err;
-      }
+      if (exists) throw budgetConflict();
       const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
       const freePool = source.free_pool ?? source.budget ?? 0;
       const copy = new Budget({
@@ -338,7 +357,12 @@ class BudgetService {
         user_id: userId,
         date: { mounth: m, year: y },
       });
-      await copy.save();
+      try {
+        await copy.save();
+      } catch (error: unknown) {
+        if (isDuplicateKeyError(error)) throw budgetConflict();
+        throw error;
+      }
       return copy;
     };
 
