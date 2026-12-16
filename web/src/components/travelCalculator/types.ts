@@ -32,6 +32,10 @@ export interface Expense {
   isDaily: boolean;
   daysCount: number;
   fuel?: FuelDetails;
+  createdBy?: "owner" | "guest";
+  guestId?: string;
+  guestName?: string;
+  createdAt?: string;
 }
 
 export interface ActiveCategory extends CategoryDef {

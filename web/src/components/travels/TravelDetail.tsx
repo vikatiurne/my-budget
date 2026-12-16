@@ -8,12 +8,14 @@ import { AxiosError } from "axios";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthContext } from "@/hooks/useAuthContext";
+import { useTravelEvents } from "@/hooks/useTravelEvents";
 import { getTravelById, updateTravelMeta } from "@/utils/api";
 import type { ErrorResponse, ITravelCalculation } from "@/types/types";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import Container from "@/components/containers/Container";
 import TravelCalculator from "@/components/travelCalculator/TravelCalculator";
 import { LinkedTransactions } from "./LinkedTransactions";
+import { ShareTravelDialog } from "./ShareTravelDialog";
 
 interface TravelDetailProps {
   tripId: string;
@@ -52,6 +54,7 @@ export function TravelDetail({ tripId }: TravelDetailProps) {
   const queryClient = useQueryClient();
   const { isAuth, isLoading: isAuthLoading, userId } = useAuthContext();
   const [mode, setMode] = useState<"view" | "edit">("view");
+  const [shareOpen, setShareOpen] = useState(false);
 
   const query = useQuery<ITravelCalculation, AxiosError<ErrorResponse>>({
     queryKey: ["travel", tripId],
@@ -59,6 +62,11 @@ export function TravelDetail({ tripId }: TravelDetailProps) {
     enabled: isAuth && Boolean(tripId),
     retry: false,
   });
+
+  useTravelEvents(
+    tripId,
+    isAuth && Boolean(query.data)
+  );
 
   const markCompleted = useMutation({
     mutationFn: () => updateTravelMeta(tripId, { status: "completed" }),
@@ -114,8 +122,20 @@ export function TravelDetail({ tripId }: TravelDetailProps) {
         onCancel={() => setMode("view")}
         onMarkCompleted={() => markCompleted.mutate()}
         isMarkingCompleted={markCompleted.isPending}
+        onShare={() => setShareOpen(true)}
       />
       <LinkedTransactions tripId={tripId} />
+      <ShareTravelDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        tripId={tripId}
+        links={query.data.shared_links ?? []}
+        onChanged={() => {
+          void queryClient.invalidateQueries({
+            queryKey: ["travel", tripId],
+          });
+        }}
+      />
     </Container>
   );
 }

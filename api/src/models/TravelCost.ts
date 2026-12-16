@@ -1,5 +1,7 @@
 import mongoose, { Document, Schema } from "mongoose";
 
+export type TravelExpenseAuthor = "owner" | "guest";
+
 export interface ITravelExpense {
   id?: string;
   title: string;
@@ -10,9 +12,26 @@ export interface ITravelExpense {
   days_count?: number;
   currency: string;
   split_type?: string;
+  created_by?: TravelExpenseAuthor;
+  guest_id?: string;
+  guest_name?: string;
+  is_published?: boolean;
+  is_deleted?: boolean;
+  delete_published?: boolean;
+  created_at?: Date;
 }
 
 export type TravelStatus = "dream" | "planned" | "completed";
+
+export type TravelShareAccess = "summary" | "shared" | "full";
+
+export interface ITravelSharedLink {
+  token: string;
+  access: TravelShareAccess;
+  allow_add_expenses: boolean;
+  expires_at?: Date | null;
+  created_at?: Date;
+}
 
 export interface ITravelCosts extends Document {
   title: string;
@@ -24,6 +43,7 @@ export interface ITravelCosts extends Document {
   total_amount?: number;
   personal_total?: number;
   expenses?: ITravelExpense[];
+  shared_links?: ITravelSharedLink[];
   status?: TravelStatus;
   planned_month?: string;
   pending_amount?: number;
@@ -60,6 +80,31 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
       days_count: { type: Number },
       currency: { type: String },
       split_type: { type: String },
+      created_by: {
+        type: String,
+        enum: ["owner", "guest"],
+        default: "owner",
+      },
+      guest_id: { type: String },
+      guest_name: { type: String },
+      is_published: { type: Boolean },
+      is_deleted: { type: Boolean },
+      delete_published: { type: Boolean },
+      created_at: { type: Date },
+    },
+  ],
+  shared_links: [
+    {
+      _id: false,
+      token: { type: String, required: true },
+      access: {
+        type: String,
+        enum: ["summary", "shared", "full"],
+        required: true,
+      },
+      allow_add_expenses: { type: Boolean, default: false },
+      expires_at: { type: Date, default: null },
+      created_at: { type: Date, default: Date.now },
     },
   ],
   status: { type: String, enum: ["dream", "planned", "completed"], default: "dream" },
@@ -79,6 +124,7 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
 });
 
 TravelCostSchema.index({ user_id: 1, title: 1 });
+TravelCostSchema.index({ "shared_links.token": 1 });
 
 const TravelCost = mongoose.model<ITravelCosts>("travelcost", TravelCostSchema);
 

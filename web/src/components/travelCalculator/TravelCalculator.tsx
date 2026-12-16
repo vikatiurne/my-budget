@@ -12,15 +12,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/UI/dialog";
+import { TravelExpenseEditor } from "@/components/travel/TravelExpenseEditor";
 import { TravelGoalDialog } from "@/components/travels/TravelGoalDialog";
 import { useAppTranslation } from "@/hooks/useAppTranslation";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import type { ICalculationInfo, ITravelCalculation } from "@/types/types";
 import { ActionsPanel } from "./ActionsPanel";
-import { CategoryTiles } from "./CategoryTiles";
-import { ExpenseForm } from "./ExpenseForm";
-import { ExpenseList } from "./ExpenseList";
-import { FuelPanel } from "./FuelPanel";
 import { ParameterPanel } from "./ParameterPanel";
 import { SummaryPanel } from "./SummaryPanel";
 import type { CalculatorMode } from "./types";
@@ -35,6 +32,7 @@ interface TravelCalculatorProps {
   onCancel?: () => void;
   onMarkCompleted?: () => void;
   isMarkingCompleted?: boolean;
+  onShare?: () => void;
 }
 
 export default function TravelCalculator({
@@ -46,6 +44,7 @@ export default function TravelCalculator({
   onCancel,
   onMarkCompleted,
   isMarkingCompleted,
+  onShare,
 }: TravelCalculatorProps) {
   const calc = useTravelCalculator({ mode, initialData, tripId, onSaved });
   const { ta } = useAppTranslation();
@@ -98,76 +97,21 @@ export default function TravelCalculator({
         onClearAll={calc.handleClearAll}
         readOnly={isView}
         showClearAll={isCreate}
+        onShare={isView ? onShare : undefined}
       />
 
-      {!isView && (
-        <section className="mt-10">
-          <CategoryTiles
-            selectedCategory={calc.selectedCategory}
-            onSelectCategory={calc.setSelectedCategory}
-            categoryCounts={calc.categoryCounts}
-            categoryTotalsUAH={calc.categoryTotalsUAH}
-            displayCurrency={calc.displayCurrency}
-            rates={calc.rates}
-            onlySelected={calc.onlySelected}
-            onOnlySelectedChange={calc.setOnlySelected}
-          />
-
-          {!(calc.selectedCategory === "transport" && calc.fuelOpen) && (
-            <ExpenseForm
-              selectedCategory={calc.selectedCategory}
-              selectedTips={calc.selectedTips}
-              formTitle={calc.formTitle}
-              onFormTitleChange={calc.setFormTitle}
-              formAmount={calc.formAmount}
-              onFormAmountChange={calc.setFormAmount}
-              formCurrency={calc.formCurrency}
-              onFormCurrencyChange={calc.setFormCurrency}
-              formSplitType={calc.formSplitType}
-              onFormSplitTypeChange={calc.setFormSplitType}
-              formQuantity={calc.formQuantity}
-              onFormQuantityChange={calc.setFormQuantity}
-              formIsDaily={calc.formIsDaily}
-              onFormIsDailyChange={calc.setFormIsDaily}
-              formDaysCount={calc.formDaysCount}
-              onFormDaysCountChange={calc.setFormDaysCount}
-              days={calc.days}
-              editingId={calc.editingId}
-              onSubmit={calc.handleAddExpense}
-              onReset={calc.resetForm}
-              onOpenFuel={calc.handleOpenFuel}
-            />
-          )}
-
-          {calc.selectedCategory === "transport" && calc.fuelOpen && (
-            <FuelPanel
-              fuelDistance={calc.fuelDistance}
-              onFuelDistanceChange={calc.setFuelDistance}
-              fuelMileage={calc.fuelMileage}
-              onFuelMileageChange={calc.setFuelMileage}
-              fuelPrice={calc.fuelPrice}
-              onFuelPriceChange={calc.setFuelPrice}
-              fuelRoundTrip={calc.fuelRoundTrip}
-              onFuelRoundTripChange={calc.setFuelRoundTrip}
-              fuel={calc.fuel}
-              editingId={calc.editingId}
-              onAdd={calc.handleAddFuelExpense}
-              onClose={calc.handleCloseFuel}
-            />
-          )}
-        </section>
-      )}
-
-      <ExpenseList
-        visibleExpenses={calc.visibleExpenses}
-        onlySelected={calc.onlySelected}
-        onOnlySelectedChange={calc.setOnlySelected}
+      <TravelExpenseEditor
+        key={`${mode}-${calc.editorResetKey}`}
+        expenses={calc.expenses}
+        onAddExpense={calc.addExpense}
+        onUpdateExpense={calc.updateExpense}
+        onDeleteExpense={calc.deleteExpense}
+        mode={mode === "edit" ? "edit" : "create"}
+        travelId={mode === "edit" ? tripId : undefined}
+        readOnly={isView}
+        days={calc.days}
         displayCurrency={calc.displayCurrency}
         rates={calc.rates}
-        days={calc.days}
-        onEdit={calc.handleEdit}
-        onDelete={calc.handleDelete}
-        readOnly={isView}
       />
 
       <SummaryPanel

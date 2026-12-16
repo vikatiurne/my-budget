@@ -32,6 +32,10 @@ export function toExpense(item: ITravelExpense): Expense {
     quantity,
     isDaily: Boolean(item.is_daily),
     daysCount,
+    createdBy: item.created_by === "guest" ? "guest" : "owner",
+    guestId: item.guest_id,
+    guestName: item.guest_name,
+    createdAt: item.created_at,
   };
 }
 
@@ -46,5 +50,9 @@ export function toTravelExpense(expense: Expense): ITravelExpense {
     days_count: expense.daysCount,
     currency: expense.currency,
     split_type: expense.splitType,
+    created_by: expense.createdBy,
+    guest_id: expense.guestId,
+    guest_name: expense.guestName,
+    created_at: expense.createdAt,
   };
 }

@@ -227,6 +227,16 @@ export interface ICalculationInfo {
   created_at?: string;
 }
 
+export type TravelShareAccess = "summary" | "shared" | "full";
+
+export interface ITravelSharedLink {
+  token: string;
+  access: TravelShareAccess;
+  allow_add_expenses: boolean;
+  expires_at: string | null;
+  created_at: string | null;
+}
+
 export interface ITravelExpense {
   id: string;
   title: string;
@@ -237,6 +247,50 @@ export interface ITravelExpense {
   days_count: number;
   currency: string;
   split_type: "shared" | "individual";
+  created_by?: "owner" | "guest";
+  guest_id?: string;
+  guest_name?: string;
+  is_published?: boolean;
+  is_deleted?: boolean;
+  delete_published?: boolean;
+  created_at?: string;
+}
+
+export interface ISharedCategoryTotal {
+  category: string;
+  amount: number;
+  share: number;
+}
+
+export interface ISharedLinkedTransaction {
+  _id: string;
+  title: string;
+  price: number;
+  createdAt?: string;
+}
+
+export interface ISharedTravel {
+  _id: string;
+  title: string;
+  total: number;
+  total_amount?: number;
+  whole_total?: number;
+  personal_total?: number;
+  travelers?: number;
+  days?: number;
+  currency?: string;
+  status?: TravelStatus;
+  planned_month?: string;
+  created_at?: string;
+  access: TravelShareAccess;
+  allow_add_expenses: boolean;
+  expires_at: string | null;
+  category_totals: ISharedCategoryTotal[];
+  expenses?: ITravelExpense[];
+  linked_transactions?: ISharedLinkedTransaction[];
+  has_guest_changes: boolean;
+  has_published_changes: boolean;
+  has_unpublished_changes: boolean;
 }
 
 export interface ISaveTravelPayload {
@@ -265,6 +319,7 @@ export interface ITravelCalculation {
   pending_amount?: number;
   linked_budget_id?: string;
   created_at?: string;
+  shared_links?: ITravelSharedLink[];
 }
 
 export interface TravelMetaPayload {
