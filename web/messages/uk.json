@@ -176,7 +176,10 @@
     "breakdownQty": "{count} шт. × {amount}",
     "breakdownDaily": "{days, plural, one {# день} few {# дні} many {# днів} other {# днів}} × {amount}",
     "breakdownQtyDaily": "{count} шт. × {days, plural, one {# день} few {# дні} many {# днів} other {# днів}} × {amount}",
-    "goalAction": "Передати в ціль бюджету"
+    "goalAction": "Передати в ціль бюджету",
+    "shareTrip": "Поділитися",
+    "addedBy": "Додано {name}",
+    "guestName": "Гість"
   },
   "TravelDetail": {
     "notFoundTitle": "Подорож не знайдено",
@@ -189,7 +192,10 @@
     "linkedHint": "Операції, які ви прив'язали до цієї подорожі.",
     "linkedEmpty": "До цієї подорожі ще не прив'язано жодної операції.",
     "linkedTotal": "Разом за операціями",
-    "linkedLoading": "Завантаження витрат..."
+    "linkedLoading": "Завантаження витрат...",
+    "guestAdded": "{name} додав(-ла) витрату «{title}» на {amount}",
+    "guestPublished": "{name} опублікував(-ла) зміни в подорожі",
+    "guestHidden": "{name} сховав(-ла) зміни"
   },
   "Travels": {
     "eyebrow": "Мої мандрівки",
@@ -971,5 +977,85 @@
       "duplicateWillCreate": "Буде створено копію на:",
       "duplicateTargetOccupied": "Бюджет на {month} вже існує. Оберіть інший місяць-джерело."
     }
+  },
+  "ShareTravel": {
+    "title": "Поділитися подорожжю",
+    "accessLabel": "Рівень доступу",
+    "access": {
+      "summary": {
+        "title": "Тільки підсумки",
+        "description": "Гості бачать розрахунок, але не можуть нічого змінювати."
+      },
+      "shared": {
+        "title": "Спільні витрати",
+        "description": "Гості можуть додавати свої витрати. Зміни публікуються окремо."
+      },
+      "full": {
+        "title": "Повний доступ",
+        "description": "Все, що в «Спільних витратах», плюс пов’язані транзакції."
+      }
+    },
+    "expiryLabel": "Термін дії",
+    "expiry": {
+      "1": "1 день",
+      "7": "7 днів",
+      "30": "30 днів",
+      "never": "Безстроково"
+    },
+    "create": "Створити посилання",
+    "creating": "Створення...",
+    "created": "Посилання створено та скопійовано",
+    "createError": "Не вдалося створити посилання",
+    "newLink": "Нове посилання",
+    "copy": "Копіювати",
+    "copied": "Скопійовано",
+    "copyError": "Не вдалося скопіювати посилання",
+    "activeTitle": "Активні посилання",
+    "activeEmpty": "Активних посилань ще немає.",
+    "revoke": "Відкликати",
+    "revoked": "Посилання відкликано",
+    "revokeError": "Не вдалося відкликати посилання",
+    "expiresAt": "Діє до {date}",
+    "expiresNever": "Безстроково",
+    "close": "Закрити"
+  },
+  "PublicShare": {
+    "eyebrow": "Спільна подорож",
+    "meta": "{days} дн. · {travelers} осіб",
+    "invalidTitle": "Посилання недійсне",
+    "invalidDescription": "Можливо, його відкликали або термін дії минув.",
+    "revokedTitle": "Доступ відкликано",
+    "revokedDescription": "Власник відкликав посилання або термін його дії закінчився.",
+    "ownerUpdated": "Власник оновив подорож",
+    "ownerExpensesChanged": "Власник змінив витрати",
+    "goHome": "На головну",
+    "addTitle": "Додати витрату",
+    "addHint": "Витрата стане чернеткою, доки ви не покажете її власнику.",
+    "titleLabel": "Назва",
+    "titlePlaceholder": "Наприклад, вечеря",
+    "amountLabel": "Сума",
+    "amountPlaceholder": "0",
+    "currencyLabel": "Валюта",
+    "categoryLabel": "Категорія",
+    "splitShared": "Спільна",
+    "splitIndividual": "Індивідуальна",
+    "addExpense": "Додати витрату",
+    "adding": "Додавання...",
+    "added": "Витрату додано",
+    "addError": "Не вдалося додати витрату",
+    "deleted": "Витрату видалено",
+    "deleteError": "Не вдалося видалити витрату",
+    "summaryTitle": "Підсумки подорожі",
+    "totalLabel": "Загальна сума",
+    "perPersonLabel": "На особу",
+    "durationLabel": "Днів · осіб",
+    "summaryHint": "Власник поділився розрахунком у режимі перегляду.",
+    "publishChanges": "Показати власнику",
+    "hideChanges": "Сховати зміни",
+    "publishHint": "Ваші зміни бачите лише ви. Покажіть їх власнику, коли будете готові.",
+    "publishedHint": "Ваші зміни показано власнику. Можете сховати їх знову.",
+    "publishedToast": "Зміни показано власнику",
+    "hiddenToast": "Зміни приховано від власника",
+    "publishError": "Не вдалося оновити видимість змін"
   }
 }

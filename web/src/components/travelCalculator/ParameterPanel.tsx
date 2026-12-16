@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/UI/button";
 import { Input } from "@/components/UI/input";
 import { CurrencyRatesPopover } from "@/components/calculator/CurrencyRatesPopover";
@@ -30,6 +30,7 @@ interface ParameterPanelProps {
   onClearAll: () => void;
   readOnly?: boolean;
   showClearAll?: boolean;
+  onShare?: () => void;
 }
 
 export function ParameterPanel({
@@ -47,6 +48,7 @@ export function ParameterPanel({
   onClearAll,
   readOnly = false,
   showClearAll = true,
+  onShare,
 }: ParameterPanelProps) {
   const t = useTranslations("TravelCalculator");
 
@@ -59,6 +61,16 @@ export function ParameterPanel({
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
           {t("title")}
         </h1>
+        {onShare && (
+          <Button
+            variant="outline"
+            onClick={onShare}
+            className="w-full sm:w-auto"
+          >
+            <Share2 className="h-4 w-4" />
+            {t("shareTrip")}
+          </Button>
+        )}
         {!readOnly && (
           <div className="gap-2 flex w-auto">
             <CurrencyRatesPopover

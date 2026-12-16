@@ -20,6 +20,8 @@ interface ExpenseListProps {
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  canEdit?: (expense: Expense) => boolean;
+  canDelete?: (expense: Expense) => boolean;
 }
 
 export function ExpenseList({
@@ -32,6 +34,8 @@ export function ExpenseList({
   onEdit,
   onDelete,
   readOnly = false,
+  canEdit,
+  canDelete,
 }: ExpenseListProps) {
   const t = useTranslations("TravelCalculator");
   const [openCategories, setOpenCategories] = useState<CategoryKey[]>([]);
@@ -112,6 +116,8 @@ export function ExpenseList({
               onEdit={onEdit}
               onDelete={onDelete}
               readOnly={readOnly}
+              canEdit={canEdit}
+              canDelete={canDelete}
             />
           ))
         )}

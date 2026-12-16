@@ -22,6 +22,8 @@ interface CategoryGroupProps {
   onEdit: (expense: Expense) => void;
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  canEdit?: (expense: Expense) => boolean;
+  canDelete?: (expense: Expense) => boolean;
 }
 
 export function CategoryGroup({
@@ -36,6 +38,8 @@ export function CategoryGroup({
   onEdit,
   onDelete,
   readOnly = false,
+  canEdit,
+  canDelete,
 }: CategoryGroupProps) {
   const t = useTranslations("TravelCalculator");
   const contentId = useId();
@@ -96,6 +100,9 @@ export function CategoryGroup({
             const isDaily = Boolean(expense.isDaily);
             const daysCount = getExpenseDaysCount(expense, days);
             const hasDays = isDaily || daysCount > 1;
+            const editable = !readOnly && (canEdit ? canEdit(expense) : true);
+            const deletable =
+              !readOnly && (canDelete ? canDelete(expense) : true);
             const breakdown = hasDays
               ? quantity > 1
                 ? t("breakdownQtyDaily", {
@@ -129,6 +136,16 @@ export function CategoryGroup({
                         <User className="h-3 w-3" />
                       </Badge>
                     )}
+                    {expense.createdBy === "guest" && (
+                      <Badge
+                        variant="warning"
+                        className="shrink-0 truncate px-1.5!"
+                      >
+                        {t("addedBy", {
+                          name: expense.guestName || t("guestName"),
+                        })}
+                      </Badge>
+                    )}
                   </div>
                   {breakdown !== null && (
                     <p className="text-xs text-muted-foreground">
@@ -149,25 +166,25 @@ export function CategoryGroup({
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">
-                  {!readOnly && (
-                    <>
-                      <button
-                        type="button"
-                        aria-label={t("edit")}
-                        onClick={() => onEdit(expense)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={t("delete")}
-                        onClick={() => onDelete(expense.id)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </>
+                  {editable && (
+                    <button
+                      type="button"
+                      aria-label={t("edit")}
+                      onClick={() => onEdit(expense)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                  )}
+                  {deletable && (
+                    <button
+                      type="button"
+                      aria-label={t("delete")}
+                      onClick={() => onDelete(expense.id)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-red-50 hover:text-red-600"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
                   )}
                 </div>
               </div>

@@ -12,7 +12,11 @@ import {
   IMonthlyDashboardSummary,
   ISaveTravelPayload,
   ITravelCalculation,
+  ITravelExpense,
+  ITravelSharedLink,
+  ISharedTravel,
   TravelMetaPayload,
+  TravelShareAccess,
   SavingsWallet,
   SavingsDepositPayload,
   SavingsWithdrawPayload,
@@ -280,5 +284,109 @@ export const deleteTravelCost = async (
 ): Promise<ICalculationInfo[]> => {
   const res = await api.delete(`/calculation/removeCalculation/${id}`);
 
+  return res.data;
+};
+
+export const addTravelExpense = async (
+  id: string,
+  data: ITravelExpense
+): Promise<ITravelCalculation> => {
+  const res = await api.post(`/travels/${id}/expenses`, { data });
+  return res.data;
+};
+
+export const updateTravelExpense = async (
+  id: string,
+  expenseId: string,
+  data: ITravelExpense
+): Promise<ITravelCalculation> => {
+  const res = await api.put(`/travels/${id}/expenses/${expenseId}`, { data });
+  return res.data;
+};
+
+export const deleteTravelExpense = async (
+  id: string,
+  expenseId: string
+): Promise<ITravelCalculation> => {
+  const res = await api.delete(`/travels/${id}/expenses/${expenseId}`);
+  return res.data;
+};
+
+export interface CreateTravelSharePayload {
+  access: TravelShareAccess;
+  expires_in_days: number | null;
+}
+
+export interface GuestExpenseInput {
+  title: string;
+  category: string;
+  amount: number;
+  quantity?: number;
+  is_daily?: boolean;
+  days_count?: number;
+  currency: string;
+  split_type: "shared" | "individual";
+}
+
+export const createTravelShareLink = async (
+  id: string,
+  data: CreateTravelSharePayload
+): Promise<{ link: ITravelSharedLink; shared_links: ITravelSharedLink[] }> => {
+  const res = await api.post(`/travels/${id}/share`, data);
+  return res.data;
+};
+
+export const revokeTravelShareLink = async (
+  id: string,
+  token: string
+): Promise<{ shared_links: ITravelSharedLink[] }> => {
+  const res = await api.delete(`/travels/${id}/share/${token}`);
+  return res.data;
+};
+
+export const getSharedTravel = async (
+  token: string,
+  guestId?: string
+): Promise<ISharedTravel> => {
+  const res = await api.get(`/share/travel/${token}`, {
+    headers: guestId ? { "x-guest-id": guestId } : undefined,
+  });
+  return res.data;
+};
+
+export const addSharedExpense = async (
+  token: string,
+  guestId: string,
+  data: GuestExpenseInput
+): Promise<{ expense: ITravelExpense; travel: ISharedTravel }> => {
+  const res = await api.post(`/share/travel/${token}/expenses`, data, {
+    headers: { "x-guest-id": guestId },
+  });
+  return res.data;
+};
+
+export const deleteSharedExpense = async (
+  token: string,
+  expenseId: string,
+  guestId: string
+): Promise<ISharedTravel> => {
+  const res = await api.delete(
+    `/share/travel/${token}/expenses/${expenseId}`,
+    { headers: { "x-guest-id": guestId } }
+  );
+  return res.data;
+};
+
+export const publishSharedExpenses = async (
+  token: string,
+  guestId: string,
+  published: boolean
+): Promise<ISharedTravel> => {
+  const action = published ? "publish" : "hide";
+  const res = await api.post(
+    `/share/travel/${token}/${action}`,
+    undefined,
+    { headers: { "x-guest-id": guestId } }
+  );
   return res.data;
 };

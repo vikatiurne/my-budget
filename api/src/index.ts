@@ -21,8 +21,8 @@ app.use(
       process.env.CLIENT_URL_PUBLIC_EN!,
       process.env.CLIENT_URL_PUBLIC_UK!,
     ],
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Guest-Id"],
     exposedHeaders: ["X-Has-More"],
   })
 );

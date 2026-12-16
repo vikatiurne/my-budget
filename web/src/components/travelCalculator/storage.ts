@@ -12,15 +12,15 @@ export interface CalculatorSnapshot {
   days: number;
   travelers: number;
   displayCurrency: Currency;
-  selectedCategory: CategoryKey;
-  onlySelected: boolean;
+  selectedCategory?: CategoryKey;
+  onlySelected?: boolean;
   expenses: Expense[];
-  fuelDistance: string;
-  fuelMileage: string;
-  fuelPrice: string;
-  fuelRoundTrip: boolean;
-  formTitle: string;
-  formAmount: string;
+  fuelDistance?: string;
+  fuelMileage?: string;
+  fuelPrice?: string;
+  fuelRoundTrip?: boolean;
+  formTitle?: string;
+  formAmount?: string;
   formCurrency?: Currency;
 }
 

@@ -55,7 +55,7 @@ export function CategoryTiles({
         </label>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
         {CATEGORIES.map(({ key, icon: Icon, color }) => {
           const active = selectedCategory === key;
           const count = categoryCounts[key];
@@ -71,7 +71,7 @@ export function CategoryTiles({
               type="button"
               onClick={() => onSelectCategory(key)}
               className={cn(
-                "rounded-2xl border p-3 text-left transition",
+                "rounded-2xl border p-4 text-left transition",
                 active
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-white hover:border-primary"
@@ -107,7 +107,7 @@ export function CategoryTiles({
               </div>
               <p
                 className={cn(
-                  "mt-2 text-base font-bold text-center",
+                  "mt-2 text-lg font-bold text-center",
                   active ? "text-white" : "text-foreground"
                 )}
               >

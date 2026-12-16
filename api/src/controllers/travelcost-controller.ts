@@ -1,5 +1,20 @@
 import { NextFunction, Request, Response } from "express";
+import { notifyGuests } from "../events/travel-events";
 import travelcostServise from "../services/travelcost-servise";
+
+const notifyTravelUpdated = (travelId: string): void => {
+  notifyGuests(travelId, "travel_updated", {
+    travelId,
+    timestamp: new Date().toISOString(),
+  });
+};
+
+const notifyExpensesChanged = (travelId: string): void => {
+  notifyGuests(travelId, "expenses_changed", {
+    travelId,
+    timestamp: new Date().toISOString(),
+  });
+};
 
 class TravelCostController {
   getCalculationById = async (
@@ -72,6 +87,67 @@ class TravelCostController {
         res.status(404).json({ message: "Подорож не знайдена" });
         return;
       }
+      notifyTravelUpdated(String(calculation._id));
+      res.status(200).json(calculation);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  addExpense = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { id } = req.params;
+      const payload = req.body?.data ?? req.body;
+      const calculation = await travelcostServise.addExpense(
+        id,
+        res.locals.userId,
+        payload
+      );
+      notifyExpensesChanged(String(calculation._id));
+      res.status(201).json(calculation);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateExpense = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { id, expenseId } = req.params;
+      const payload = req.body?.data ?? req.body;
+      const calculation = await travelcostServise.updateExpense(
+        id,
+        res.locals.userId,
+        expenseId,
+        payload
+      );
+      notifyExpensesChanged(String(calculation._id));
+      res.status(200).json(calculation);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteExpense = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<Response | void> => {
+    try {
+      const { id, expenseId } = req.params;
+      const calculation = await travelcostServise.deleteExpense(
+        id,
+        res.locals.userId,
+        expenseId
+      );
+      notifyExpensesChanged(String(calculation._id));
       res.status(200).json(calculation);
     } catch (error) {
       next(error);
@@ -89,6 +165,11 @@ class TravelCostController {
         id,
         res.locals.userId
       );
+      notifyGuests(id, "share_revoked", {
+        travelId: id,
+        reason: "deleted",
+        timestamp: new Date().toISOString(),
+      });
       res.status(200).json(list);
     } catch (error) {
       next(error);

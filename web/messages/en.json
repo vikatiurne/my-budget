@@ -176,7 +176,10 @@
     "breakdownQty": "{count} pcs × {amount}",
     "breakdownDaily": "{days, plural, one {# day} other {# days}} × {amount}",
     "breakdownQtyDaily": "{count} pcs × {days, plural, one {# day} other {# days}} × {amount}",
-    "goalAction": "Add to budget goal"
+    "goalAction": "Add to budget goal",
+    "shareTrip": "Share",
+    "addedBy": "Added by {name}",
+    "guestName": "Guest"
   },
   "TravelDetail": {
     "notFoundTitle": "Trip not found",
@@ -189,7 +192,10 @@
     "linkedHint": "Operations you linked to this trip.",
     "linkedEmpty": "No operations are linked to this trip yet.",
     "linkedTotal": "Total by operations",
-    "linkedLoading": "Loading expenses..."
+    "linkedLoading": "Loading expenses...",
+    "guestAdded": "{name} added “{title}” for {amount}",
+    "guestPublished": "{name} published changes to the trip",
+    "guestHidden": "{name} hid the changes"
   },
   "Travels": {
     "eyebrow": "My trips",
@@ -969,5 +975,85 @@
       "duplicateWillCreate": "A copy will be created for:",
       "duplicateTargetOccupied": "A budget for {month} already exists. Choose another source month."
     }
+  },
+  "ShareTravel": {
+    "title": "Share trip",
+    "accessLabel": "Access level",
+    "access": {
+      "summary": {
+        "title": "Summary only",
+        "description": "Guests see the calculation but cannot change anything."
+      },
+      "shared": {
+        "title": "Shared expenses",
+        "description": "Guests can add their own expenses. Changes are published separately."
+      },
+      "full": {
+        "title": "Full access",
+        "description": "Everything in Shared expenses, plus linked transactions."
+      }
+    },
+    "expiryLabel": "Link expiry",
+    "expiry": {
+      "1": "1 day",
+      "7": "7 days",
+      "30": "30 days",
+      "never": "Never"
+    },
+    "create": "Create link",
+    "creating": "Creating...",
+    "created": "Link created and copied",
+    "createError": "Could not create the link",
+    "newLink": "New link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyError": "Could not copy the link",
+    "activeTitle": "Active links",
+    "activeEmpty": "No active links yet.",
+    "revoke": "Revoke",
+    "revoked": "Link revoked",
+    "revokeError": "Could not revoke the link",
+    "expiresAt": "Expires {date}",
+    "expiresNever": "Never expires",
+    "close": "Close"
+  },
+  "PublicShare": {
+    "eyebrow": "Shared trip",
+    "meta": "{days} days · {travelers} travelers",
+    "invalidTitle": "Invalid link",
+    "invalidDescription": "It may have been revoked or expired.",
+    "revokedTitle": "Access revoked",
+    "revokedDescription": "The owner revoked the link or its validity period has expired.",
+    "ownerUpdated": "The owner updated the trip",
+    "ownerExpensesChanged": "The owner changed the expenses",
+    "goHome": "Go home",
+    "addTitle": "Add expense",
+    "addHint": "The expense stays a draft until you show it to the owner.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Dinner",
+    "amountLabel": "Amount",
+    "amountPlaceholder": "0",
+    "currencyLabel": "Currency",
+    "categoryLabel": "Category",
+    "splitShared": "Shared",
+    "splitIndividual": "Individual",
+    "addExpense": "Add expense",
+    "adding": "Adding...",
+    "added": "Expense added",
+    "addError": "Could not add the expense",
+    "deleted": "Expense deleted",
+    "deleteError": "Could not delete the expense",
+    "summaryTitle": "Trip summary",
+    "totalLabel": "Total",
+    "perPersonLabel": "Per person",
+    "durationLabel": "Days · travelers",
+    "summaryHint": "The owner shared the calculation in read-only mode.",
+    "publishChanges": "Show to owner",
+    "hideChanges": "Hide changes",
+    "publishHint": "Only you can see your changes. Show them to the owner when ready.",
+    "publishedHint": "Your changes are visible to the owner. You can hide them again.",
+    "publishedToast": "Changes shown to the owner",
+    "hiddenToast": "Changes hidden from the owner",
+    "publishError": "Could not update change visibility"
   }
 }

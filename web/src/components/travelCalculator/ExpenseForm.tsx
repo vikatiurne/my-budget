@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/UI/badge";
 import { Button } from "@/components/UI/button";
 import { Input } from "@/components/UI/input";
@@ -97,30 +97,25 @@ export function ExpenseForm({
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("quickTips")}
         </p>
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
+        <div className="mt-2 flex flex-wrap gap-2">
           {selectedTips.map((tip, index) => (
-            <span key={tip}>
-              {index > 0 && (
-                <span aria-hidden="true" className="px-1 text-muted-foreground/70">
-                  ·
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  if (selectedCategory === "transport" && index === 1) {
-                    onOpenFuel();
-                    return;
-                  }
-                  onFormTitleChange(tip);
-                }}
-                className="text-left text-foreground underline-offset-2 transition hover:text-primary hover:underline"
-              >
-                {tip}
-              </button>
-            </span>
+            <button
+              key={tip}
+              type="button"
+              onClick={() => {
+                if (selectedCategory === "transport" && index === 1) {
+                  onOpenFuel();
+                  return;
+                }
+                onFormTitleChange(tip);
+              }}
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-primary hover:text-primary"
+            >
+              <Plus className="h-3 w-3" />
+              {tip}
+            </button>
           ))}
-        </p>
+        </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
