@@ -5,8 +5,10 @@ import {
   getTripBudget,
   putParticipants,
   getRates,
+  getSettlements,
+  paySettlement,
 } from "@/utils/api";
-import type { Participant } from "@/modules/trip-budget/lib/participants";
+import type { Participant, Settlement } from "@/types/types";
 
 export interface TripBudgetTrip {
   _id: string;
@@ -48,4 +50,28 @@ export function useRates() {
     queryFn: getRates,
     retry: false,
   });
+}
+
+export function useSettlements(tripId: string) {
+  const queryClient = useQueryClient();
+
+  const query = useQuery<Settlement[], Error>({
+    queryKey: ["settlements", tripId],
+    queryFn: () => getSettlements(tripId),
+    enabled: Boolean(tripId),
+    retry: false,
+  });
+
+  const mutation = useMutation({
+    mutationFn: (settlementId: string) => paySettlement(settlementId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["settlements", tripId] });
+    },
+  });
+
+  return {
+    ...query,
+    paySettlement: mutation.mutateAsync,
+    isPaying: mutation.isPending,
+  };
 }

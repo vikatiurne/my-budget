@@ -1,35 +1,39 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, AlertCircle, RefreshCw, Settings, Plus, SlidersHorizontal } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, AlertCircle, RefreshCw, Settings, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/UI/button';
-import { Card, CardContent } from '@/components/UI/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/UI/card';
+import { Badge } from '@/components/UI/badge';
 import Container from '@/components/containers/Container';
-import { useTripBudget } from '@/modules/trip-budget/hooks/useTripBudget';
+import { useTripBudget, useSettlements } from '@/modules/trip-budget/hooks/useTripBudget';
 import { ParticipantsDialog } from '@/modules/trip-budget/ParticipantsDialog';
 import { putParticipants } from '@/utils/api';
-import type { Participant } from '@/modules/trip-budget/lib/participants';
+import type { Participant, Settlement } from '@/types/types';
 import { cn } from '@/lib/utils';
 
 interface SettlementsPageProps {
   tripId: string;
-  initialTab?: string;
 }
 
-export function SettlementsPage({ tripId, initialTab }: SettlementsPageProps) {
+export function SettlementsPage({ tripId }: SettlementsPageProps) {
   const t = useTranslations('Settlements');
   const p = useTranslations('Participants');
   const locale = useLocale();
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   const { data: trip, isPending, isError, refetch } = useTripBudget(tripId);
+  const {
+    data: settlements = [],
+    isPending: isSettlementsPending,
+    paySettlement: paySettlementMutation,
+    isPaying: isPayingSettlement,
+  } = useSettlements(tripId);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [participants, setParticipants] = useState<Participant[]>(trip?.participants ?? []);
-  const [activeTabId, setActiveTabId] = useState<string | null>(null);
 
   // Non-planned trips are not eligible for settlements — redirect to travel detail.
   useEffect(() => {
@@ -45,34 +49,26 @@ export function SettlementsPage({ tripId, initialTab }: SettlementsPageProps) {
     }
   }, [trip]);
 
-  // Initialize active tab from URL or fall back to first participant.
-  useEffect(() => {
-    const urlTab = searchParams.get('tab');
-    const existing = participants.find((p) => p.id === urlTab);
-    const startTab = existing ? existing.id : (participants[0]?.id ?? null);
-    if (initialTab && participants.some((p) => p.id === initialTab)) {
-      setActiveTabId(initialTab);
-    } else {
-      setActiveTabId(startTab);
+  const currency = trip?.currency ?? 'UAH';
+
+  const tripParticipants = trip?.participants ?? [];
+  const hasParticipants = tripParticipants.length > 0;
+
+  function formatAmount(amount: number): string {
+    return new Intl.NumberFormat(locale === 'uk' ? 'uk-UA' : 'en-US', {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
+  const handlePay = async (settlementId: string) => {
+    try {
+      await paySettlementMutation(settlementId);
+    } catch {
+      // Error surface handled by toast/inline if needed
     }
-  }, [participants, initialTab, searchParams]);
-
-  // Keep URL in sync when activeTabId changes.
-  const setActiveTab = useCallback(
-    (id: string) => {
-      setActiveTabId(id);
-      router.push(`?tab=${encodeURIComponent(id)}`, { scroll: false });
-    },
-    [router],
-  );
-
-  if (isPending) {
-    return <LoadingState />;
-  }
-
-  if (isError || !trip) {
-    return <ErrorState onRetry={refetch} />;
-  }
+  };
 
   const handleSave = async (ps: Participant[]) => {
     try {
@@ -86,17 +82,20 @@ export function SettlementsPage({ tripId, initialTab }: SettlementsPageProps) {
   };
 
   const handleRemove = (participantId: string) => {
-    // Локальне видалення одного рядка за ідентифікатором. Сервер синхронізується на «Зберегти» (PUT повним списком).
-    // Так не губимо ще не збережені поля та не робимо server DELETE посеред редагування.
     setParticipants((prev) => prev.filter((p) => p.id !== participantId));
   };
 
-  const tripParticipants = trip?.participants ?? [];
-  const hasParticipants = tripParticipants.length > 0;
+  if (isPending || isSettlementsPending) {
+    return <LoadingState />;
+  }
+
+  if (isError || !trip) {
+    return <ErrorState onRetry={refetch} />;
+  }
 
   return (
     <Container>
-      <div className="flex items-center justify-between gap-2 mb-4">
+      <div >
         <Link
           href={`/${locale}/travels`}
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -105,35 +104,41 @@ export function SettlementsPage({ tripId, initialTab }: SettlementsPageProps) {
           {t('back')}
         </Link>
 
-      
-      </div>
-
-      <div className="mb-6">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('title')}</h1>
+        <div className="flex items-center gap-2 mt-1 sm:mt-2">
+          <h1 className="text-3xl font-bold text-foreground">
+            {t('header')}
+          </h1>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => setDialogOpen(true)}
             aria-label={p('title')}
-            className="hidden sm:inline-flex"
+            className="hidden sm:inline-flex mt-1"
           >
             <SlidersHorizontal className="h-4 w-4" />
           </Button>
         </div>
+      </div>
+
+      <div className="mb-6">
         <p className="mt-1 text-sm text-muted-foreground">
-          {t('subtitle', { trip: trip.title, currency: trip.currency ?? '-' })}
+          {t('subtitle', { trip: trip.title, currency })}
         </p>
       </div>
 
       {!hasParticipants ? (
         <EmptyState onSetupParticipants={() => setDialogOpen(true)} />
+      ) : settlements.length === 0 ? (
+        <AllSettledState />
       ) : (
-        <>
-          <ParticipantTabs participants={tripParticipants} activeTabId={activeTabId ?? ''} onSelectTab={setActiveTab} />
-          <ActiveTabCard participant={tripParticipants.find((p) => p.id === activeTabId)} />
-        </>
+        <SettlementsList
+          settlements={settlements}
+          currency={currency}
+          formatAmount={formatAmount}
+          onPay={handlePay}
+          isPaying={isPayingSettlement}
+        />
       )}
 
       <ParticipantsDialog
@@ -205,68 +210,118 @@ function EmptyState({ onSetupParticipants }: { onSetupParticipants: () => void }
   );
 }
 
-function ParticipantTabs({
-  participants,
-  activeTabId,
-  onSelectTab,
+function AllSettledState() {
+  const t = useTranslations('Settlements');
+
+  return (
+    <Card className="border-dashed border-[#DDD6CA] bg-white/60">
+      <CardContent className="px-6 py-14 sm:px-10 text-center">
+        <h2 className="text-xl font-bold text-foreground">{t('allSettled.title')}</h2>
+        <p className="mt-2 max-w-md mx-auto text-sm text-muted-foreground">{t('allSettled.description')}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+interface SettlementCardProps {
+  settlement: Settlement;
+  currency: string;
+  formatAmount: (amount: number) => string;
+  onPay: (id: string) => void;
+  isPaying: boolean;
+}
+
+function SettlementCard({ settlement, currency, formatAmount, onPay, isPaying }: SettlementCardProps) {
+  const t = useTranslations('Settlements');
+  const isPaid = settlement.status === 'paid';
+  const isPayingThis = isPaying;
+
+  return (
+    <Card className={cn('transition-colors duration-200', isPaid ? 'border-muted/50 bg-muted/30' : '')}>
+      <CardContent className="p-6">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-medium">
+              {settlement.from.name.charAt(0).toUpperCase()}
+            </div>
+            <span className="text-sm text-muted-foreground">{settlement.from.name}</span>
+          </div>
+          <span className="text-xs font-medium text-muted-foreground">→</span>
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-sm font-medium">
+              {settlement.to.name.charAt(0).toUpperCase()}
+            </div>
+            <span className="text-sm text-muted-foreground">{settlement.to.name}</span>
+          </div>
+        </div>
+
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <span className="text-2xl font-bold text-foreground">
+              {formatAmount(settlement.amount)}
+            </span>
+            <span className="ml-1 text-sm font-medium text-muted-foreground">{currency}</span>
+          </div>
+
+          {isPaid ? (
+            <Badge variant="success" className="text-xs">
+              {t('paid')}
+            </Badge>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => onPay(settlement.id)}
+              disabled={isPayingThis}
+              className="text-xs"
+            >
+              {isPayingThis ? '...' : t('pay')}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SettlementsList({
+  settlements,
+  currency,
+  formatAmount,
+  onPay,
+  isPaying,
 }: {
-  participants: Participant[];
-  activeTabId: string;
-  onSelectTab: (id: string) => void;
+  settlements: Settlement[];
+  currency: string;
+  formatAmount: (amount: number) => string;
+  onPay: (id: string) => void;
+  isPaying: boolean;
 }) {
   const t = useTranslations('Settlements');
 
   return (
-    <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div  role="tablist"
-      aria-label={t('tabs.title')} className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
-      {participants.map((participant) => {
-        const isActive = participant.id === activeTabId;
-        return (
-          <button
-            key={participant.id}
-            role="tab"
-            aria-selected={isActive}
-            aria-controls={`tab-panel-${participant.id}`}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onSelectTab(participant.id)}
-           className={cn(
-                    'inline-flex shrink-0 items-center rounded-full px-3.5 py-2 text-sm font-medium transition',
-                    isActive ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80',
-                  )}
-          >
-            {participant.name.toUpperCase()}
-          </button>
-        );
-      })}
-    </div>
-    </div>
-  );
-}
-
-function ActiveTabCard({ participant }: { participant: Participant | undefined }) {
-  const t = useTranslations('Settlements');
-
-  if (!participant) {
-    return null;
-  }
-
-  return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
-              {t('activeTab.title', { name: participant.name.toUpperCase() })}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{t('activeTab.subtitle')}</p>
+    <section className="space-y-3">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold text-foreground">
+            {t('list.title')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="divide-y divide-border">
+            {settlements.map((settlement) => (
+              <SettlementCard
+                key={settlement.id}
+                settlement={settlement}
+                currency={currency}
+                formatAmount={formatAmount}
+                onPay={onPay}
+                isPaying={isPaying}
+              />
+            ))}
           </div>
-          <Button type="button" size="sm" onClick={() => {}}>
-            <Plus className="h-3.5 w-3.5 mr-2" />
-            {t('activeTab.addExpense')}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </section>
   );
 }

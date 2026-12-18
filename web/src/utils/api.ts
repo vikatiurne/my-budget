@@ -20,6 +20,7 @@ import {
   SavingsWallet,
   SavingsDepositPayload,
   SavingsWithdrawPayload,
+  Settlement,
 } from "@/types/types";
 import axios from "axios";
 
@@ -358,6 +359,24 @@ export const getRates = async (): Promise<{
   fetchedAt: string;
 }> => {
   const res = await api.get("/trip-budget/rates");
+  return res.data;
+};
+
+export const getSettlements = async (
+  id: string
+): Promise<Settlement[]> => {
+  const res = await api.get(
+    `/trips/${encodeURIComponent(id)}/settlements`
+  );
+  return res.data;
+};
+
+export const paySettlement = async (
+  id: string
+): Promise<Settlement> => {
+  const res = await api.patch(`/settlements/${encodeURIComponent(id)}`, {
+    status: "paid",
+  });
   return res.data;
 };
 

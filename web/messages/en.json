@@ -340,6 +340,17 @@
       "title": "Expenses for tab: {name}",
       "subtitle": "Tap to add an expense for this participant.",
       "addExpense": "Add expense"
+    },
+    "header": "Settlements",
+    "counter": "{count, plural, one {# transfer} other {# transfers}}",
+    "from": "From",
+    "to": "To",
+    "amount": "Amount",
+    "pay": "Mark paid",
+    "paid": "Paid",
+    "allSettled": {
+      "title": "All settled",
+      "description": "All mutual settlements between participants are cleared."
     }
   },
   "Header": {

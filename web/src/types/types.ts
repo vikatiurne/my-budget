@@ -212,6 +212,16 @@ export interface Participant {
   name: string;
 }
 
+export interface Settlement {
+  id: string;
+  from: Participant;
+  to: Participant;
+  amount: number;
+  currency: string;
+  status: "pending" | "paid";
+  created_at?: string;
+}
+
 export type TravelStatus = "dream" | "planned" | "completed";
 
 export interface ICalculationInfo {
