@@ -12,6 +12,10 @@ export interface ITravelExpense {
   days_count?: number;
   currency: string;
   split_type?: string;
+  splitMode?: "equal" | "custom" | "individual";
+  shares?: { participantId: string; amount: number }[];
+  amountBase?: number;
+  paidBy?: string;
   created_by?: TravelExpenseAuthor;
   guest_id?: string;
   guest_name?: string;
@@ -42,6 +46,7 @@ export interface ITravelCosts extends Document {
   currency?: string;
   total_amount?: number;
   personal_total?: number;
+  participants?: { id: string; name: string }[];
   expenses?: ITravelExpense[];
   shared_links?: ITravelSharedLink[];
   status?: TravelStatus;
@@ -80,6 +85,15 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
       days_count: { type: Number },
       currency: { type: String },
       split_type: { type: String },
+      splitMode: { type: String, enum: ["equal", "custom", "individual"] },
+      shares: [
+        {
+          participantId: { type: String },
+          amount: { type: Number },
+        },
+      ],
+      amountBase: { type: Number },
+      paidBy: { type: String },
       created_by: {
         type: String,
         enum: ["owner", "guest"],
@@ -91,6 +105,12 @@ const TravelCostSchema: Schema = new Schema<ITravelCosts>({
       is_deleted: { type: Boolean },
       delete_published: { type: Boolean },
       created_at: { type: Date },
+    },
+  ],
+  participants: [
+    {
+      id: { type: String, required: true },
+      name: { type: String, required: true },
     },
   ],
   shared_links: [

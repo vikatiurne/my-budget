@@ -7,6 +7,8 @@
   --card-foreground: #2d2a26;
   --primary: #1f4d3f;
   --primary-foreground: #ffffff;
+  --secondary: #F5C542;
+  --secondary-foreground: #2d2a26;
   --accent: #d97a4a;
   --accent-foreground: #ffffff;
   --muted: #e8e2d8;
@@ -26,6 +28,8 @@
   --color-card-foreground: var(--card-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
@@ -64,4 +68,49 @@ input[type="number"] {
 
 .animate-expense-days-in {
   animation: expense-days-in 200ms ease-out;
+}
+
+/* Десктоп: тонкий аккуратный скролл */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.35) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.35);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.55);
+  }
+}
+
+/* Мобилка / touch: отступ справа от контента до скроллбара */
+@media (pointer: coarse) {
+  * {
+    scrollbar-gutter: stable;
+  }
+
+  *::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 9999px;
+  }
 }

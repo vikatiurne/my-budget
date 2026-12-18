@@ -17,6 +17,7 @@
     "summaryCurrency": "Валюта підсумку",
     "daysLabel": "{count, plural, one {день} few {дні} many {днів} other {днів}}",
     "travelersLabel": "{count, plural, one {особа} few {особи} many {осіб} other {осіб}}",
+    "participantsSettings": "Налаштувати учасників",
     "draftPromptTitle": "Є незбережений розрахунок",
     "draftPromptDescription": "Ви вже почали розрахунок подорожі, але не зберегли його. Відкрити попередній розрахунок?",
     "draftPromptWarning": "Якщо натиснути «Ні», незбережений розрахунок подорожі буде видалено.",
@@ -195,7 +196,8 @@
     "linkedLoading": "Завантаження витрат...",
     "guestAdded": "{name} додав(-ла) витрату «{title}» на {amount}",
     "guestPublished": "{name} опублікував(-ла) зміни в подорожі",
-    "guestHidden": "{name} сховав(-ла) зміни"
+    "guestHidden": "{name} сховав(-ла) зміни",
+    "travelersValue": "{count, plural, one {осіб} few {осіб} many {осіб} other {осіб}}"
   },
   "Travels": {
     "eyebrow": "Мої мандрівки",
@@ -279,6 +281,7 @@
       "amountAsc": "Спочатку дешеві"
     },
     "menu": "Дії",
+    "mutualSettlements": "Взаєморозрахунки",
     "confirmDeleteTitle": "Видалити подорож?",
     "confirmDeleteDescription": "Подорож «{title}» буде видалено безповоротно.",
     "cancel": "Скасувати",
@@ -296,6 +299,48 @@
     "refresh": "Оновити з НБУ",
     "updated": "Курси оновлено з НБУ",
     "error": "Не вдалося отримати курси. Спробуйте пізніше."
+  },
+  "Participants": {
+    "title": "Імена учасників",
+    "subtitle": "Кількість полів відповідає кількості учасників: {count} особа",
+    "placeholder": "Учасник {count}",
+    "addField": "Додати поле",
+    "removeParticipant": "Прибрати поле",
+    "cancel": "Скасувати",
+    "save": "Зберегти",
+    "settings": "Налаштування учасників",
+    "errors": {
+      "minOne": "Потрібен хоч один учасник",
+      "emptyName": "Вкажіть ім'я учасника",
+      "duplicate": "Ім'я учасника повторюється",
+      "hasExpenses": "Не вдалося видалити учасника: у нього є витрати."
+    }
+  },
+  "Settlements": {
+    "title": "Взаєморозрахунки",
+    "subtitle": "Подорож: {trip} • Валюта: {currency}",
+    "back": "Повернутися до списку",
+    "error": {
+      "title": "Не вдалося завантажити розрахунки",
+      "description": "Спробуйте ще раз або зверніться до підтримки.",
+      "retry": "Спробувати ще"
+    },
+    "empty": {
+      "title": "Немає учасників",
+      "description": "Додайте учасників до подорожі, щоб розрахунки були доступні."
+    },
+    "list": {
+      "title": "Розрахунки між учасниками",
+      "empty": "Ще немає розрахунків."
+    },
+    "tabs": {
+      "title": "Учасники"
+    },
+    "activeTab": {
+      "title": "Витрати для: {name}",
+      "subtitle": "Натисніть, щоб додати витрату для цього учасника.",
+      "addExpense": "Додати витрату"
+    }
   },
   "Header": {
     "myBudget": "Бюджет",

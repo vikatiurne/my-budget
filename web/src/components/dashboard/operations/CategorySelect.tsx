@@ -89,25 +89,31 @@ export function CategorySelect({
         <ChevronDown className={cn("ml-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
 
-      {open && (
+    {open && (
         <div
           ref={listRef}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-72 w-full min-w-[220px] overflow-y-auto rounded-xl border border-border bg-white p-1 shadow-xl"
+          className="absolute left-0 right-0 z-30 mt-1 overflow-hidden rounded-xl border border-border bg-white py-1 shadow-xl"
         >
-          {plainOptions.map(renderOption)}
-          {expenseOptions.length > 0 && (
-            <>
-              <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Витрати</div>
-              {expenseOptions.map(renderOption)}
-            </>
-          )}
-          {incomeOptions.length > 0 && (
-            <>
-              <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Доходи</div>
-              {incomeOptions.map(renderOption)}
-            </>
-          )}
+          <div className="max-h-72 overflow-y-auto overflow-x-hidden px-1 pr-2 [scrollbar-gutter:stable]">
+            {plainOptions.map(renderOption)}
+            {expenseOptions.length > 0 && (
+              <>
+                <div className="truncate px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Витрати
+                </div>
+                {expenseOptions.map(renderOption)}
+              </>
+            )}
+            {incomeOptions.length > 0 && (
+              <>
+                <div className="truncate px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Доходи
+                </div>
+                {incomeOptions.map(renderOption)}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

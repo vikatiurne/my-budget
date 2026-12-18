@@ -202,6 +202,17 @@ export function TravelCard({
                   {t('markCompleted')}
                 </button>
               )}
+              {status === 'planned' && (
+                <Link
+                  href={`/${locale}/trips/${trip._id}/settlements`}
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-8 w-full items-center gap-2 whitespace-nowrap rounded-lg px-3 text-left text-sm text-foreground transition hover:bg-muted"
+                >
+                  <Scale className="size-4 text-[#1F4D3F]" />
+                  {t('mutualSettlements')}
+                </Link>
+              )}
               <Link
                 href={href}
                 role="menuitem"

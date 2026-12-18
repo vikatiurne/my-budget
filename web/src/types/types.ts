@@ -207,6 +207,11 @@ export interface IMetrics {
   qtypeople: number;
 }
 
+export interface Participant {
+  id: string;
+  name: string;
+}
+
 export type TravelStatus = "dream" | "planned" | "completed";
 
 export interface ICalculationInfo {
@@ -216,6 +221,7 @@ export interface ICalculationInfo {
   travelers?: number;
   days?: number;
   currency?: string;
+  participants?: Participant[];
   total_amount?: number;
   whole_total?: number;
   personal_total?: number;
@@ -298,6 +304,7 @@ export interface ISaveTravelPayload {
   travelers: number;
   days: number;
   currency: string;
+  participants?: Participant[];
   total_amount: number;
   total: number;
   personal_total: number;
@@ -310,6 +317,7 @@ export interface ITravelCalculation {
   travelers?: number;
   days?: number;
   currency?: string;
+  participants?: Participant[];
   total_amount?: number;
   total: number;
   personal_total?: number;

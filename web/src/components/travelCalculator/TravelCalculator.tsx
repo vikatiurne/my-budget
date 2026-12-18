@@ -22,6 +22,9 @@ import { ParameterPanel } from "./ParameterPanel";
 import { SummaryPanel } from "./SummaryPanel";
 import type { CalculatorMode } from "./types";
 import { useTravelCalculator } from "./useTravelCalculator";
+import { putParticipants } from "@/utils/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Participant } from "@/modules/trip-budget/lib/participants";
 
 interface TravelCalculatorProps {
   mode?: CalculatorMode;
@@ -46,15 +49,35 @@ export default function TravelCalculator({
   isMarkingCompleted,
   onShare,
 }: TravelCalculatorProps) {
-  const calc = useTravelCalculator({ mode, initialData, tripId, onSaved });
   const { ta } = useAppTranslation();
   const t = useTranslations("TravelCalculator");
   const locale = useLocale();
   const router = useRouter();
   const { isAuth, userId } = useAuthContext();
+  const queryClient = useQueryClient();
   const [goalOpen, setGoalOpen] = useState(false);
   const isView = mode === "view";
   const isCreate = mode === "create";
+
+  const [participants, setParticipants] = useState<Participant[]>(
+    initialData?.participants ?? []
+  );
+
+  const calc = useTravelCalculator({ mode, initialData, tripId, onSaved, participants });
+
+  const updateParticipantsMutation = useMutation({
+    mutationFn: (ps: Participant[]) =>
+      putParticipants(tripId ?? "", ps),
+    onSuccess: (_data, variables) => {
+      setParticipants(variables);
+      void queryClient.invalidateQueries({
+        queryKey: ["tripBudget", tripId],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: ["calculations", userId],
+      });
+    },
+  });
 
   const goalTrip: ICalculationInfo = {
     _id: initialData?._id ?? "",
@@ -76,19 +99,46 @@ export default function TravelCalculator({
     setGoalOpen(true);
   }
 
+  function handleParticipantsSave(ps: Participant[]) {
+    setParticipants(ps);
+    if (tripId) {
+      updateParticipantsMutation.mutate(ps);
+    }
+  }
+
+  // Keep participants in sync with the travelers counter so the modal
+  // always shows exactly `travelers` fields (no 4-vs-3 desync).
+  function handleTravelersChange(value: number) {
+    calc.setTravelers(value);
+    setParticipants((prev) => {
+      if (prev.length > value) return prev.slice(0, value);
+      if (prev.length < value) {
+        return [
+          ...prev,
+          ...Array.from({ length: value - prev.length }, () => ({
+            id: crypto.randomUUID(),
+            name: "",
+          })),
+        ];
+      }
+      return prev;
+    });
+  }
+
   function handleGoalCompleted() {
     router.push(`/${locale}/travels`);
   }
 
+
   return (
-    <div className="mx-auto w-full max-w-[1200px] py-6">
+    <div className="mx-auto w-full py-6">
       <ParameterPanel
         tripTitle={calc.tripTitle}
         onTripTitleChange={calc.setTripTitle}
         days={calc.days}
         onDaysChange={calc.setDays}
         travelers={calc.travelers}
-        onTravelersChange={calc.setTravelers}
+        onTravelersChange={handleTravelersChange}
         displayCurrency={calc.displayCurrency}
         onDisplayCurrencyChange={calc.setDisplayCurrency}
         rates={calc.rates}
@@ -98,6 +148,8 @@ export default function TravelCalculator({
         readOnly={isView}
         showClearAll={isCreate}
         onShare={isView ? onShare : undefined}
+        participants={participants}
+        onParticipantsSave={handleParticipantsSave}
       />
 
       <TravelExpenseEditor

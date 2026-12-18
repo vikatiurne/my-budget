@@ -108,7 +108,7 @@ export function CurrencyRatesPopover({
     <div ref={containerRef} className="relative w-full sm:w-auto">
       <Button
         type="button"
-        variant="outline"
+        variant="secondary"
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}

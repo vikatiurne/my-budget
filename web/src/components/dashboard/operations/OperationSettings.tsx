@@ -99,7 +99,7 @@ export function OperationSettings({
           side="bottom"
           closeLabel={t("cancel")}
           overlayLabel={t("cancel")}
-          className="h-[55vh] max-h-[60vh] overflow-y-auto rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+          className="h-[40vh] max-h-[60vh] overflow-y-auto rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
         >
           <SheetHeader>
             <SheetTitle>{t("tripSettingsTitle")}</SheetTitle>

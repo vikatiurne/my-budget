@@ -38,12 +38,14 @@ import {
 import { toCurrency, toExpense, toTravelExpense } from "./tripData";
 import type { ActiveCategory, CalculatorMode, Expense } from "./types";
 import type { ISaveTravelPayload, ITravelCalculation } from "@/types/types";
+import type { Participant } from "@/modules/trip-budget/lib/participants";
 
 interface UseTravelCalculatorOptions {
   mode?: CalculatorMode;
   initialData?: ITravelCalculation | null;
   tripId?: string;
   onSaved?: (trip: ITravelCalculation) => void;
+  participants?: Participant[];
 }
 
 function clampCount(value: number | undefined, fallback: number): number {
@@ -52,7 +54,7 @@ function clampCount(value: number | undefined, fallback: number): number {
 }
 
 export function useTravelCalculator(options: UseTravelCalculatorOptions = {}) {
-  const { mode = "create", initialData = null, tripId, onSaved } = options;
+  const { mode = "create", initialData = null, tripId, onSaved, participants } = options;
   const isCreate = mode === "create";
   const t = useTranslations("TravelCalculator");
   const { isAuth, userId } = useAuthContext();
@@ -382,6 +384,7 @@ export function useTravelCalculator(options: UseTravelCalculatorOptions = {}) {
       travelers,
       days,
       currency: displayCurrency,
+      participants,
       total_amount: Math.round(total),
       total: Math.round(totalUAH),
       personal_total: Math.round(perPersonUAH),

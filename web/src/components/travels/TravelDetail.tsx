@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthContext } from "@/hooks/useAuthContext";
 import { useTravelEvents } from "@/hooks/useTravelEvents";
 import { getTravelById, updateTravelMeta } from "@/utils/api";
 import type { ErrorResponse, ITravelCalculation } from "@/types/types";
+import { formatParticipantsInline } from "@/modules/trip-budget/lib/participants";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import Container from "@/components/containers/Container";
 import TravelCalculator from "@/components/travelCalculator/TravelCalculator";
@@ -124,6 +125,25 @@ export function TravelDetail({ tripId }: TravelDetailProps) {
         isMarkingCompleted={markCompleted.isPending}
         onShare={() => setShareOpen(true)}
       />
+
+      {query.data.participants && query.data.participants.length > 0 ? (
+        <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+          <Users className="h-4 w-4" />
+          <span>
+            {formatParticipantsInline(query.data.participants)}
+          </span>
+        </div>
+      ) : (
+        <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
+          <Users className="h-4 w-4" />
+          <span>
+            {query.data.travelers ?? 0} {t("travelersValue", {
+              count: query.data.travelers ?? 0,
+            })}
+          </span>
+        </div>
+      )}
+
       <LinkedTransactions tripId={tripId} />
       <ShareTravelDialog
         open={shareOpen}

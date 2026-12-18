@@ -17,6 +17,7 @@
     "summaryCurrency": "Summary currency",
     "daysLabel": "{count, plural, one {day} other {days}}",
     "travelersLabel": "{count, plural, one {person} other {people}}",
+    "participantsSettings": "Manage participants",
     "draftPromptTitle": "Unsaved estimate found",
     "draftPromptDescription": "You started planning a trip but haven't saved it. Open the previous estimate?",
     "draftPromptWarning": "If you choose “No”, the unsaved trip estimate will be deleted.",
@@ -195,7 +196,8 @@
     "linkedLoading": "Loading expenses...",
     "guestAdded": "{name} added “{title}” for {amount}",
     "guestPublished": "{name} published changes to the trip",
-    "guestHidden": "{name} hid the changes"
+    "guestHidden": "{name} hid the changes",
+    "travelersValue": "{count, plural, one {person} other {people}}"
   },
   "Travels": {
     "eyebrow": "My trips",
@@ -279,6 +281,7 @@
       "amountAsc": "First by lowest amount"
     },
     "menu": "Actions",
+    "mutualSettlements": "Mutual settlements",
     "confirmDeleteTitle": "Delete trip?",
     "confirmDeleteDescription": "Trip \"{title}\" will be permanently deleted.",
     "cancel": "Cancel",
@@ -296,6 +299,48 @@
     "refresh": "Refresh from NBU",
     "updated": "Rates updated from NBU",
     "error": "Could not fetch the rates. Please try again later."
+  },
+  "Participants": {
+    "title": "Participant names",
+    "subtitle": "Number of fields matches the number of participants: {count} person",
+    "placeholder": "Participant {count}",
+    "addField": "Add field",
+    "removeParticipant": "Remove field",
+    "cancel": "Cancel",
+    "save": "Save",
+    "settings": "Participant settings",
+    "errors": {
+      "minOne": "At least one participant is required",
+      "emptyName": "Enter participant name",
+      "duplicate": "Participant name is duplicated",
+      "hasExpenses": "Cannot remove participant: they have expenses."
+    }
+  },
+  "Settlements": {
+    "title": "Settlements",
+    "subtitle": "Trip: {trip} • Currency: {currency}",
+    "back": "Back to list",
+    "error": {
+      "title": "Could not load settlements",
+      "description": "Try again or contact support.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "No participants",
+      "description": "Add participants to the trip to calculate settlements."
+    },
+    "list": {
+      "title": "Settlements between participants",
+      "empty": "No settlements yet."
+    },
+    "tabs": {
+      "title": "Participants"
+    },
+    "activeTab": {
+      "title": "Expenses for tab: {name}",
+      "subtitle": "Tap to add an expense for this participant.",
+      "addExpense": "Add expense"
+    }
   },
   "Header": {
     "myBudget": "My Budget",

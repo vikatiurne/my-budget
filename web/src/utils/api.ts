@@ -312,6 +312,55 @@ export const deleteTravelExpense = async (
   return res.data;
 };
 
+// trip-budget
+export const getTripBudget = async (
+  id: string
+): Promise<ITravelCalculation> => {
+  const res = await api.get(`/trip-budget/trips/${encodeURIComponent(id)}`);
+  return res.data;
+};
+
+export const putParticipants = async (
+  id: string,
+  participants: { id: string; name: string }[]
+): Promise<{ participants: { id: string; name: string }[] }> => {
+  const res = await api.put(
+    `/trip-budget/trips/${encodeURIComponent(id)}/participants`,
+    { participants }
+  );
+  return res.data;
+};
+
+export const addParticipant = async (
+  id: string,
+  name: string
+): Promise<{ participant: { id: string; name: string } }> => {
+  const res = await api.post(
+    `/trip-budget/trips/${encodeURIComponent(id)}/participants`,
+    { name }
+  );
+  return res.data;
+};
+
+export const removeParticipant = async (
+  id: string,
+  pid: string
+): Promise<{ participants: { id: string; name: string }[] }> => {
+  const res = await api.delete(
+    `/trip-budget/trips/${encodeURIComponent(id)}/participants/${encodeURIComponent(pid)}`
+  );
+  return res.data;
+};
+
+export const getRates = async (): Promise<{
+  rates: Record<string, number>;
+  source: string;
+  fetchedAt: string;
+}> => {
+  const res = await api.get("/trip-budget/rates");
+  return res.data;
+};
+
 export interface CreateTravelSharePayload {
   access: TravelShareAccess;
   expires_in_days: number | null;
